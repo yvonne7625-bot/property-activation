@@ -123,7 +123,7 @@
                 <span class="w-6 h-6 rounded-full bg-teal-500 text-slate-950 font-bold text-xs flex items-center justify-center">1</span>
                 <h2 class="font-bold text-sm sm:text-base">必要條件一：房屋所在位置＆實價登錄近三年平均房價參考</h2>
               </div>
-              <span class="text-xs text-teal-300 font-medium">即時連動內政部實價統計</span>
+              <span class="text-xs text-teal-300 font-medium">內建 2024–2026 實價登錄基準庫</span>
             </div>
 
             <div class="p-5 space-y-4">
@@ -650,13 +650,24 @@
                   </div>
                   <div class="flex items-center justify-between text-[11px] text-slate-400 mt-1">
                     <span id="smallFormulaHintText">回推規律：總貸款額 ÷ 360 複利效果 每月小水庫儲蓄額</span>
-                    <span class="inline-flex items-center gap-1">
-                      搬家成本 <input id="refiFeeInput" type="number" min="0" max="200" step="0.1" value="3.8" class="w-12 rounded border border-slate-300 px-1 py-0 text-[10px] font-bold text-slate-700 bg-white" /> 萬
-                      <button type="button" id="autoCalcFeeBtn" class="text-[10px] text-teal-700 hover:underline">依設定金額千分之1.2自動試算</button>
-                      <span id="refiFeeBadge" class="hidden">3.8 萬元</span>
-                    </span>
                   </div>
                 </div>
+              </div>
+
+              <!-- 防呆提醒橫幅：新銀行貸款金額小於原始貸款餘額 -->
+              <div id="loanUnderOrigWarningMod3" class="hidden rounded-xl bg-rose-50 border-2 border-rose-400 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs text-rose-900">
+                <div class="flex items-start gap-2">
+                  <span class="text-base leading-none mt-0.5">⚠️</span>
+                  <div class="space-y-0.5">
+                    <div class="font-extrabold text-rose-800">防呆警示：新銀行貸款金額小於原始貸款餘額，不符合活化概念！</div>
+                    <div id="loanUnderOrigWarningMod3Detail" class="text-rose-700">
+                      目前新銀行貸款總額低於原始貸款餘額，無法完整代償原貸款並釋放活化資金，請調高新銀行貸款金額。
+                    </div>
+                  </div>
+                </div>
+                <button type="button" id="fixUnderOrigLoanBtn" class="shrink-0 px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs shadow-sm transition">
+                  一鍵補足至原貸款餘額
+                </button>
               </div>
             </div>
           </div>
@@ -819,9 +830,20 @@
             </div>
 
             <div class="p-5 space-y-4">
+              <!-- 防呆警示：新銀行貸款金額小於原始貸款餘額 -->
+              <div id="loanUnderOrigWarningLive" class="hidden rounded-xl bg-rose-50 border-2 border-rose-400 p-3 text-xs text-rose-900 space-y-1">
+                <div class="font-extrabold text-rose-800 flex items-center gap-1.5">
+                  <span>⚠️</span>
+                  <span>新銀行貸款金額小於原始貸款餘額，不符合活化概念</span>
+                </div>
+                <div id="loanUnderOrigWarningLiveDetail" class="text-[11px] text-rose-700 leading-relaxed">
+                  目前設定的新銀行總貸款低於原有房貸餘額，無法完整轉貸並釋放活化現金，下方指標與圖表僅供參考。
+                </div>
+              </div>
+
               <!-- Key Metrics 2x2 Grid -->
               <div class="grid grid-cols-2 gap-3">
-                <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                <div id="liveTotalNewLoanCard" class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 transition">
                   <div class="text-xs text-slate-500 font-medium">新申貸總額（轉貸＋增貸）</div>
                   <div class="text-xl font-extrabold text-slate-900 mt-0.5" id="liveTotalNewLoan">1,820 萬元</div>
                   <div class="text-[11px] text-slate-500 mt-0.5" id="liveLoanBreakdownText">轉貸 820萬 ＋ 增貸 1,000萬</div>
@@ -843,36 +865,48 @@
                 </div>
               </div>
 
-              <!-- Net Monthly Cash Flow Impact Highlight -->
-              <div class="cashflow-gradient rounded-xl p-4 border border-emerald-300 flex items-center justify-between gap-3">
+              <!-- Net Monthly Cash Flow Impact Highlight (Dynamically switches between Big/Small Reservoir & Pure Cashflow) -->
+              <div id="liveCashflowSummaryCard" class="cashflow-gradient rounded-xl p-4 border-2 border-emerald-400 flex items-center justify-between gap-3">
                 <div>
-                  <div class="text-xs font-bold text-emerald-900">✨ 活化後【寬限期內】每月淨現金流改善效益</div>
-                  <div class="text-[11px] text-emerald-800 mt-0.5">（原月付減省金額 ＋ 增貸資金每月預期配息收益）</div>
+                  <div id="liveBoostTitle" class="text-xs font-extrabold text-emerald-900">🌊 大小水庫【寬限期內】生活現金流結算</div>
+                  <div id="liveBoostSubtitle" class="text-[11px] text-emerald-800 mt-0.5">（配息 +120,000 － 月息 57,983 － 小水庫 77,778）</div>
                 </div>
-                <div class="text-right">
-                  <div id="liveTotalMonthlyBoost" class="text-xl sm:text-2xl font-extrabold text-emerald-700">+53,841 元/月</div>
-                  <div id="liveAnnualBoost" class="text-[11px] font-bold text-emerald-800">相當於每年多出 +64.6 萬現金流</div>
+                <div class="text-right shrink-0">
+                  <div id="liveTotalMonthlyBoost" class="text-xl sm:text-2xl font-extrabold text-teal-800">僅需存 15,761 元/月</div>
+                  <div id="liveAnnualBoost" class="text-[11px] font-bold text-emerald-800 mt-0.5">較原本月繳 46,000元 實質釋放 +30,239 元/月</div>
                 </div>
               </div>
 
-              <!-- Chart 1: 實價登錄近三年趨勢 & Chart 2: 現金流對比 Tabs -->
+              <!-- Live Multi-Stage Cashflow Breakdown (Dynamic 1 to 4+ stages based on T1 & T2 grace/years) -->
+              <div id="liveStagesSummaryBox" class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-1.5 border-b border-slate-200 pb-1.5">
+                  <span class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                    <span>🪜</span>
+                    <span id="liveStagesTitle">本案現金流階段一覽（共 2 個階段）</span>
+                  </span>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" id="step1ToggleSmallVizBtn" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-600 text-white hover:bg-indigo-500 transition shadow-sm">
+                      💧 已含小水庫儲蓄（點擊切換）
+                    </button>
+                    <span id="liveStagesModeBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-100 text-teal-800">
+                      兩段寬限／年限同步
+                    </span>
+                  </div>
+                </div>
+                <div id="liveStagesList" class="space-y-1.5 text-xs">
+                </div>
+              </div>
+
+              <!-- Real-Price 3-Year Trend Chart -->
               <div>
                 <div class="flex items-center justify-between border-b border-slate-200 pb-2 mb-3">
-                  <div class="flex gap-1.5">
-                    <button type="button" id="chartTabCashflow" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-900 text-white">
-                      📊 未來現金流階段對比圖
-                    </button>
-                    <button type="button" id="chartTabPrice" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200">
-                      🏠 實價登錄近三年均價圖
-                    </button>
+                  <div class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                    <span>🏠 實價登錄近三年均價圖</span>
                   </div>
-                  <span id="chartSubLabel" class="text-[11px] text-slate-400">單位：新台幣 (元/月)</span>
+                  <span id="chartSubLabel" class="text-[11px] text-slate-400">單位：萬元 / 坪 (2024–2026)</span>
                 </div>
 
-                <div id="cashflowChartWrapper" class="relative h-64 w-full">
-                  <canvas id="step1CashflowChart"></canvas>
-                </div>
-                <div id="priceChartWrapper" class="relative h-64 w-full hidden">
+                <div id="priceChartWrapper" class="relative h-64 w-full">
                   <canvas id="step1PriceChart"></canvas>
                 </div>
               </div>
@@ -1022,7 +1056,7 @@
           <div class="flex items-center justify-between border-b border-slate-100 pb-3">
             <div class="flex items-center gap-2">
               <span class="w-2.5 h-6 bg-teal-600 rounded-full"></span>
-              <h3 class="font-bold text-base text-slate-900">二、兩段式（轉貸＋增貸）結構化拆解與搬家效益</h3>
+              <h3 class="font-bold text-base text-slate-900">二、兩段式（轉貸＋增貸）結構化拆解與活化額度</h3>
             </div>
             <span id="masterBankPlanBadge" class="text-xs font-semibold text-teal-700 bg-teal-50 px-2.5 py-1 rounded-lg">台北富邦方案基準</span>
           </div>
@@ -1051,19 +1085,36 @@
 
       <!-- SECTION 3: 未來全期現金流時間軸與視覺化圖表 -->
       <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 card-shadow space-y-5">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
           <div class="flex items-center gap-2">
             <span class="w-2.5 h-6 bg-indigo-600 rounded-full"></span>
             <div>
-              <h3 class="font-bold text-base text-slate-900">三、未來全期現金流時間軸模擬（含兩段式寬限期階段變化）</h3>
-              <p class="text-xs text-slate-500">完整模擬第 1 年至貸款期滿之「每月應繳房貸」、「活化配息現金流」與「實質月負擔淨額」</p>
+              <h3 class="font-bold text-base text-slate-900">三、未來全期現金流時間軸模擬（含兩段式寬限期轉折＆小水庫連動）</h3>
+              <p id="sec3TimelineSubtitle" class="text-xs text-slate-500">完整模擬第 1 年至貸款期滿之「每月房貸＋小水庫儲蓄」、「活化配息」與「實質月負擔淨額」</p>
             </div>
           </div>
-          <div class="flex items-center gap-3 text-xs">
-            <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-rose-400 inline-block"></span> 原房貸月付</span>
-            <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-sky-500 inline-block"></span> 新方案月繳總額</span>
-            <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-emerald-500 inline-block"></span> 扣除活化配息後之實質月負擔</span>
+
+          <!-- Dynamic Toggle Button: Include vs Exclude Small Reservoir in Cashflow Visualization -->
+          <div class="flex flex-wrap items-center gap-2">
+            <div id="sec3SmallVizToggleGroup" class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
+              <button type="button" id="vizIncludeSmallBtn" class="px-3 py-1 rounded-lg text-xs font-extrabold bg-indigo-600 text-white shadow-sm transition">
+                💧 納入小水庫儲蓄
+              </button>
+              <button type="button" id="vizExcludeSmallBtn" class="px-3 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">
+                🏦 僅看房貸本息
+              </button>
+            </div>
           </div>
+        </div>
+
+        <!-- Dynamic Legend Row -->
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs bg-slate-50 px-3.5 py-2 rounded-xl border border-slate-200/80">
+          <div class="flex flex-wrap items-center gap-4">
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-rose-400 inline-block"></span> 原房貸月付</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-sky-500 inline-block"></span> <span id="legendNewPayLabel">新方案月繳總額（含小水庫儲蓄）</span></span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-emerald-500 inline-block"></span> <span id="legendNetBurdenLabel">扣配息後實質月負擔（含小水庫）</span></span>
+          </div>
+          <span id="sec3VizStatusHint" class="text-[11px] font-bold text-indigo-700">目前已將小水庫月存納入下方卡片與折線圖計算</span>
         </div>
 
         <!-- Multi-Stage Timeline Cards -->
@@ -1974,6 +2025,7 @@ const REAL_PRICE_DB = {
       smallBaseMonthly: 1, // 每個月存 1 萬
       smallBaseYears: 20, // 存 20 年
       smallReservoirMult: 360, // 複利效果 360 萬
+      includeSmallInCashflowViz: true, // 現金流階段與折線圖是否納入小水庫月存試算
       refiFeeWan: 3.8,
       includeClientInfo: true,
       initialPlan: "目標以房養貸：希望增貸資金的配息完全覆蓋房貸，寬限期內利用活化金額產生純被動淨8%現金流，然後搭配一個儲蓄小水庫，讓他可以複利成長到20年後寬限期後不需自行貼錢，直接夠付房貸。(小水庫的成長規律大約如下:每個月存1萬，存20年後複利效果360萬)",
@@ -1984,7 +2036,6 @@ const REAL_PRICE_DB = {
       clientNotes: "目前原本房貸剩餘年限較短導致月付金高達 4.6 萬，希望透過轉貸拉長至 30 年並爭取 3 年寬限期，同時增貸 1,000 萬配置穩健配息資產，但擔心寬限期結束後的月付壓力，需規劃安全還款水庫。"
     };
 
-    let step1CashflowChartInstance = null;
     let step1PriceChartInstance = null;
     let step2TimelineChartInstance = null;
 
@@ -2254,26 +2305,6 @@ const REAL_PRICE_DB = {
       const totalMonthlyNetBoostGrace = monthlyPaymentDiffGrace + monthlyInvestIncome;
       const effectivePostGraceOutOfPocket = combinedPostGracePay - monthlyInvestIncome;
 
-      // Year-by-year timeline (Years 1 to maxYears)
-      const maxYears = Math.max(t1.years || 30, t2.years || 30, 30);
-      const timelineYears = [];
-      const timelineOrigPay = [];
-      const timelineNewPay = [];
-      const timelineNetBurden = [];
-
-      for (let yr = 1; yr <= maxYears; yr++) {
-        timelineYears.push(`第${yr}年`);
-        const origPayThisYr = (appState.hasExistingLoan && yr <= Math.ceil(estRemainingYears)) ? origMonthlyPay : 0;
-        const pay1 = yr <= t1.years ? (yr <= t1.graceYears ? t1GracePay : t1AmortPay) : 0;
-        const pay2 = yr <= t2.years ? (yr <= t2.graceYears ? t2GracePay : t2AmortPay) : 0;
-        const totalPayYr = pay1 + pay2;
-        const netBurdenYr = totalPayYr - monthlyInvestIncome;
-
-        timelineOrigPay.push(Math.round(origPayThisYr));
-        timelineNewPay.push(Math.round(totalPayYr));
-        timelineNetBurden.push(Math.round(netBurdenYr));
-      }
-
       // --- Detect from Step 5 (initialPlan) whether client wants Small Reservoir (大小水庫) ---
       const rawPlanText = (appState.initialPlan || "").trim();
       const explicitlyRejectsSmall = /(不設小水庫|不想.*小水庫|不要.*小水庫|不做.*儲蓄|不配置.*水庫|不另外.*存|單一水庫|單純領息)/.test(rawPlanText);
@@ -2281,18 +2312,169 @@ const REAL_PRICE_DB = {
       const hasSmallReservoirConcept = !explicitlyRejectsSmall && (rawPlanText.length > 0 && mentionsSmallReservoir);
 
       // --- Big & Small Reservoir (大小水庫雙引擎) Exact Calculations ---
-      // 1. 未來要還款的總金額 (總貸款本金, e.g. 2,800 萬)
       const targetPayoffLoanWan = totalNewLoanWan;
-      // 2. 小水庫成長規律：每個月存 smallBaseMonthly 萬，存 smallBaseYears 年 複利效果 smallReservoirMult 萬
       const smallBaseMonthly = Math.max(0.1, appState.smallBaseMonthly || 1);
       const smallBaseYears = Math.max(1, appState.smallBaseYears || 20);
       const smallCompoundEffectWan = Math.max(10, appState.smallReservoirMult || 360);
-      // 每存 1 萬/月 的複利效果倍數
       const smallMult = smallCompoundEffectWan / smallBaseMonthly;
-      // 回推小水庫每月需存金額 (萬元 & 元): 2800 / (360 / 1) = 7.7778 萬/月 (約 7.8 萬/月 = 77,778 元/月)
       const smallReservoirMonthlySaveWan = targetPayoffLoanWan / smallMult;
       const smallReservoirMonthlySaveNtd = Math.round(smallReservoirMonthlySaveWan * 10000);
-      const smallReservoirFinalValueWan = targetPayoffLoanWan; // 20年後成長為 2,800 萬
+      const smallReservoirFinalValueWan = targetPayoffLoanWan;
+
+      // Active flag for whether cashflow stages & timeline chart include small reservoir savings
+      const showSmallInViz = hasSmallReservoirConcept && appState.includeSmallInCashflowViz;
+
+      // Unified Dynamic Cash Flow Stage Engine (Handles T1/T2 graceYears, years, AND smallBaseYears when toggled ON)
+      const hasT1 = t1.amountWan > 0 && t1.years > 0;
+      const hasT2 = t2.amountWan > 0 && t2.years > 0;
+      const maxLoanYears = Math.max(hasT1 ? t1.years : 0, hasT2 ? t2.years : 0, 1);
+      const maxYears = Math.max(1, Math.ceil(maxLoanYears));
+
+      const bpSet = new Set([0]);
+      if (hasT1) {
+        if (t1.graceYears > 0 && t1.graceYears < t1.years) bpSet.add(t1.graceYears);
+        bpSet.add(t1.years);
+      }
+      if (hasT2) {
+        if (t2.graceYears > 0 && t2.graceYears < t2.years) bpSet.add(t2.graceYears);
+        bpSet.add(t2.years);
+      }
+      if (showSmallInViz && smallBaseYears > 0 && smallBaseYears < maxLoanYears) {
+        bpSet.add(smallBaseYears);
+      }
+      const sortedBps = Array.from(bpSet).sort((a, b) => a - b);
+
+      const rawStages = [];
+      for (let i = 0; i < sortedBps.length - 1; i++) {
+        const startBp = sortedBps[i];
+        const endBp = sortedBps[i + 1];
+        if (endBp <= startBp) continue;
+        const mid = (startBp + endBp) / 2;
+
+        const t1State = !hasT1 || mid > t1.years ? "done" : (mid <= t1.graceYears ? "grace" : "amort");
+        const t2State = !hasT2 || mid > t2.years ? "done" : (mid <= t2.graceYears ? "grace" : "amort");
+        if (t1State === "done" && t2State === "done") continue;
+
+        const p1 = t1State === "grace" ? t1GracePay : (t1State === "amort" ? t1AmortPay : 0);
+        const p2 = t2State === "grace" ? t2GracePay : (t2State === "amort" ? t2AmortPay : 0);
+        const totalPay = Math.round(p1 + p2);
+        const stageSmallSaveNtd = (showSmallInViz && mid <= smallBaseYears) ? smallReservoirMonthlySaveNtd : 0;
+
+        const prev = rawStages[rawStages.length - 1];
+        if (prev && prev.t1State === t1State && prev.t2State === t2State && prev.totalPayNtd === totalPay && prev.smallSaveNtd === stageSmallSaveNtd) {
+          prev.endBp = endBp;
+          prev.durationYears = Number((prev.endBp - prev.startBp).toFixed(1));
+        } else {
+          rawStages.push({
+            startBp,
+            endBp,
+            durationYears: Number((endBp - startBp).toFixed(1)),
+            t1State,
+            t2State,
+            t1PayNtd: Math.round(p1),
+            t2PayNtd: Math.round(p2),
+            totalPayNtd: totalPay,
+            smallSaveNtd: stageSmallSaveNtd,
+            effectiveOutflowNtd: totalPay + stageSmallSaveNtd
+          });
+        }
+      }
+
+      const cashflowStages = rawStages.map((st, idx) => {
+        const isIntRange = Number.isInteger(st.startBp) && Number.isInteger(st.endBp);
+        let periodLabel = "";
+        if (isIntRange) {
+          const sYr = st.startBp + 1;
+          const eYr = st.endBp;
+          periodLabel = sYr === eYr ? `第 ${sYr} 年` : `第 ${sYr}～${eYr} 年`;
+        } else {
+          periodLabel = `第 ${st.startBp}～${st.endBp} 年`;
+        }
+
+        let stageTitle = "";
+        let detailNote = "";
+        let badgeColor = "sky";
+        let isTransitionStage = false;
+
+        if (st.t1State === "grace" && st.t2State === "grace") {
+          stageTitle = "雙段寬限期（純繳息）";
+          detailNote = `轉貸繳息 ${formatNumber(st.t1PayNtd)}元 ＋ 增貸繳息 ${formatNumber(st.t2PayNtd)}元`;
+          badgeColor = "sky";
+        } else if (st.t1State === "amort" && st.t2State === "grace") {
+          stageTitle = "分段寬限過渡期（轉貸先還本息）";
+          detailNote = `轉貸本息 ${formatNumber(st.t1PayNtd)}元 ＋ 增貸寬限繳息 ${formatNumber(st.t2PayNtd)}元`;
+          badgeColor = "indigo";
+          isTransitionStage = true;
+        } else if (st.t1State === "grace" && st.t2State === "amort") {
+          stageTitle = "分段寬限過渡期（增貸先還本息）";
+          detailNote = `轉貸寬限繳息 ${formatNumber(st.t1PayNtd)}元 ＋ 增貸本息 ${formatNumber(st.t2PayNtd)}元`;
+          badgeColor = "indigo";
+          isTransitionStage = true;
+        } else if (st.t1State === "amort" && st.t2State === "amort") {
+          stageTitle = "雙段本息平均攤還期";
+          detailNote = `轉貸本息 ${formatNumber(st.t1PayNtd)}元 ＋ 增貸本息 ${formatNumber(st.t2PayNtd)}元`;
+          badgeColor = "amber";
+        } else if (st.t1State === "done" && st.t2State === "grace") {
+          stageTitle = hasT1 ? "尾段單筆寬限期（轉貸已繳清）" : "單段寬限期（純繳息）";
+          detailNote = `僅增貸部位繳息 ${formatNumber(st.t2PayNtd)}元`;
+          badgeColor = "sky";
+        } else if (st.t1State === "done" && st.t2State === "amort") {
+          stageTitle = hasT1 ? "尾段單筆攤還期（轉貸已繳清）" : "單段本息平均攤還期";
+          detailNote = `僅剩增貸本息 ${formatNumber(st.t2PayNtd)}元`;
+          badgeColor = "teal";
+          if (hasT1) isTransitionStage = true;
+        } else if (st.t2State === "done" && st.t1State === "grace") {
+          stageTitle = hasT2 ? "尾段單筆寬限期（增貸已繳清）" : "單段寬限期（純繳息）";
+          detailNote = `僅轉貸部位繳息 ${formatNumber(st.t1PayNtd)}元`;
+          badgeColor = "sky";
+        } else {
+          stageTitle = hasT2 ? "尾段單筆攤還期（增貸已繳清）" : "單段本息平均攤還期";
+          detailNote = `僅剩轉貸本息 ${formatNumber(st.t1PayNtd)}元`;
+          badgeColor = "teal";
+          if (hasT2) isTransitionStage = true;
+        }
+
+        const netAfterDividendNtd = Math.round(st.totalPayNtd - monthlyInvestIncome);
+        const effectiveNetNtd = Math.round(st.effectiveOutflowNtd - monthlyInvestIncome);
+        return {
+          index: idx + 1,
+          ...st,
+          periodLabel,
+          stageTitle,
+          detailNote,
+          badgeColor,
+          isTransitionStage,
+          netAfterDividendNtd,
+          effectiveNetNtd
+        };
+      });
+
+      const hasDifferentTrancheSchedule = hasT1 && hasT2 && (t1.graceYears !== t2.graceYears || t1.years !== t2.years);
+      const maxGraceYears = Math.max(hasT1 ? t1.graceYears : 0, hasT2 ? t2.graceYears : 0);
+      const minGraceYears = (hasT1 && hasT2) ? Math.min(t1.graceYears, t2.graceYears) : maxGraceYears;
+
+      // Year-by-year timeline (Years 1 to maxYears)
+      const timelineYears = [];
+      const timelineOrigPay = [];
+      const timelineNewPay = [];
+      const timelineNetBurden = [];
+      const timelineSmallSave = [];
+
+      for (let yr = 1; yr <= maxYears; yr++) {
+        timelineYears.push(`第${yr}年`);
+        const origPayThisYr = (appState.hasExistingLoan && yr <= Math.ceil(estRemainingYears)) ? origMonthlyPay : 0;
+        const pay1 = (hasT1 && yr <= t1.years) ? (yr <= t1.graceYears ? t1GracePay : t1AmortPay) : 0;
+        const pay2 = (hasT2 && yr <= t2.years) ? (yr <= t2.graceYears ? t2GracePay : t2AmortPay) : 0;
+        const totalPayYr = pay1 + pay2;
+        const smallSaveYr = (showSmallInViz && yr <= smallBaseYears) ? smallReservoirMonthlySaveNtd : 0;
+        const outflowYr = totalPayYr + smallSaveYr;
+        const netBurdenYr = outflowYr - monthlyInvestIncome;
+
+        timelineOrigPay.push(Math.round(origPayThisYr));
+        timelineNewPay.push(Math.round(outflowYr));
+        timelineNetBurden.push(Math.round(netBurdenYr));
+        timelineSmallSave.push(Math.round(smallSaveYr));
+      }
 
       // 3. 大水庫每月純被動配息現金流 (元 & 萬): 由增貸活化資金 netCashOutWan (e.g. 1,800 萬) * 8% / 12 = 12.0 萬/月
       const bigReservoirPrincipalWan = netCashOutWan;
@@ -2315,9 +2497,11 @@ const REAL_PRICE_DB = {
       // 每月釋放現金流 = origMonthlyPay - clientMonthlySelfSaveNtd + clientMonthlySurplusNtd (e.g. 4.6萬 - 1.6萬 = 3.0萬/月！)
       const releasedMonthlyCashflowNtd = origMonthlyPay + postPlanNetBalanceNtd;
 
-      // 7. 20年後三大完美退場劇場 (Three Exit Theaters after Grace Period, e.g. 20 years)
-      const exitHorizonYears = Math.max(t1.graceYears, t2.graceYears, 20);
-      const remainingTenorAfterExit = Math.max(1, Math.max(t1.years, t2.years, 30) - exitHorizonYears);
+      // 7. 退場檢核年期：依使用者實際輸入的小水庫年期或最大寬限期動態計算（不再寫死保底 20 年）
+      const exitHorizonYears = hasSmallReservoirConcept
+        ? smallBaseYears
+        : (maxGraceYears > 0 ? maxGraceYears : Math.min(10, maxLoanYears));
+      const remainingTenorAfterExit = Math.max(1, Math.round(maxLoanYears - exitHorizonYears));
 
       // 劇場 1: 小水庫 (2,800萬) 退場直接還清總房貸 (2,800萬)，負債歸零，保留大水庫 (1,800萬) + 無債房產
       const theater1RemainingDebtWan = 0;
@@ -2367,6 +2551,13 @@ const REAL_PRICE_DB = {
         monthlyPaymentDiffGrace,
         totalMonthlyNetBoostGrace,
         effectivePostGraceOutOfPocket,
+        showSmallInViz,
+        timelineSmallSave,
+        cashflowStages,
+        hasDifferentTrancheSchedule,
+        maxGraceYears,
+        minGraceYears,
+        maxLoanYears,
         timelineYears,
         timelineOrigPay,
         timelineNewPay,
@@ -2567,7 +2758,6 @@ const REAL_PRICE_DB = {
       document.getElementById("t2AmortPayDisplay").textContent = `${formatNumber(sim.t2AmortPay)} 元/月`;
 
       document.getElementById("targetYieldBadge").textContent = `${appState.targetYieldPct.toFixed(1)}% / 年`;
-      document.getElementById("refiFeeBadge").textContent = `${appState.refiFeeWan.toFixed(1)} 萬元`;
       const srBadge = document.getElementById("smallReservoirBadge");
       if (srBadge) srBadge.textContent = `每個月存${sim.smallBaseMonthly}萬，存${sim.smallBaseYears}年 複利效果 ${formatNumber(sim.smallCompoundEffectWan)}萬`;
       const srReq = document.getElementById("smallReservoirRequiredLabel");
@@ -2607,6 +2797,57 @@ const REAL_PRICE_DB = {
       document.getElementById("ltvUsagePill").textContent =
         `申貸成數 ${sim.ltvUsedPct.toFixed(1)}% (上限 ${(appState.bankLtv * 100).toFixed(0)}%)`;
       document.getElementById("liveTotalNewLoan").textContent = `${formatNumber(sim.totalNewLoanWan)} 萬元`;
+
+      // 防呆機制：檢查新銀行貸款總額是否小於原始貸款餘額
+      const isUnderOrigLoan = appState.hasExistingLoan && sim.totalNewLoanWan < sim.origBalanceWan;
+      const warnMod3 = document.getElementById("loanUnderOrigWarningMod3");
+      const warnMod3Detail = document.getElementById("loanUnderOrigWarningMod3Detail");
+      const warnLive = document.getElementById("loanUnderOrigWarningLive");
+      const warnLiveDetail = document.getElementById("loanUnderOrigWarningLiveDetail");
+      const loanCard = document.getElementById("liveTotalNewLoanCard");
+
+      const launchBtn = document.getElementById("launchMasterBtn");
+      const navStep2Btn = document.getElementById("navStep2Btn");
+      const reportBadge = document.getElementById("reportReadyBadge");
+
+      if (isUnderOrigLoan) {
+        const gapWan = sim.origBalanceWan - sim.totalNewLoanWan;
+        if (warnMod3) warnMod3.classList.remove("hidden");
+        if (warnMod3Detail) {
+          warnMod3Detail.textContent = `目前新銀行貸款總額（${formatNumber(sim.totalNewLoanWan)} 萬）小於原始貸款餘額（${formatNumber(sim.origBalanceWan)} 萬），短差 ${formatNumber(gapWan)} 萬元，不符合房產活化概念，請調高貸款金額。`;
+        }
+        if (warnLive) warnLive.classList.remove("hidden");
+        if (warnLiveDetail) {
+          warnLiveDetail.textContent = `目前新銀行總貸款（${formatNumber(sim.totalNewLoanWan)} 萬）比原始貸款餘額（${formatNumber(sim.origBalanceWan)} 萬）少 ${formatNumber(gapWan)} 萬元，無法完整代償原貸款並釋放活化現金，已暫時鎖定無法進入下一頁規劃。`;
+        }
+        if (loanCard) loanCard.className = "bg-rose-50 p-3.5 rounded-xl border-2 border-rose-400 transition";
+        if (launchBtn) {
+          launchBtn.disabled = true;
+          launchBtn.className = "w-full py-3.5 px-5 rounded-xl bg-slate-300 text-slate-500 font-extrabold text-sm sm:text-base cursor-not-allowed transition flex items-center justify-center gap-2";
+          launchBtn.innerHTML = "<span>🚫 不符合房產活化概念（請調高新銀行貸款金額後再啟動）</span>";
+        }
+        if (navStep2Btn) {
+          navStep2Btn.classList.add("opacity-50", "cursor-not-allowed");
+        }
+        if (reportBadge) {
+          reportBadge.className = "w-2 h-2 rounded-full bg-rose-500";
+        }
+      } else {
+        if (warnMod3) warnMod3.classList.add("hidden");
+        if (warnLive) warnLive.classList.add("hidden");
+        if (loanCard) loanCard.className = "bg-slate-50 p-3.5 rounded-xl border border-slate-200 transition";
+        if (launchBtn) {
+          launchBtn.disabled = false;
+          launchBtn.className = "w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-teal-600 via-emerald-600 to-teal-700 hover:from-teal-500 hover:to-emerald-500 text-white font-extrabold text-sm sm:text-base shadow-lg hover:shadow-xl transition flex items-center justify-center gap-2";
+          launchBtn.innerHTML = "<span>🚀 確認資料無誤，啟動 @房產活化大師 產出專屬規劃</span>";
+        }
+        if (navStep2Btn) {
+          navStep2Btn.classList.remove("opacity-50", "cursor-not-allowed");
+        }
+        if (reportBadge) {
+          reportBadge.className = "w-2 h-2 rounded-full bg-amber-400 animate-pulse";
+        }
+      }
       document.getElementById("liveLoanBreakdownText").textContent =
         `轉貸 ${formatNumber(sim.t1.amountWan)}萬 ＋ 增貸 ${formatNumber(sim.t2.amountWan)}萬`;
 
@@ -2631,11 +2872,111 @@ const REAL_PRICE_DB = {
           ? `配息抵扣後實質負擔 ${formatNumber(sim.effectivePostGraceOutOfPocket)} 元/月`
           : `配息全額覆蓋月付還倒賺 +${formatNumber(Math.abs(sim.effectivePostGraceOutOfPocket))} 元/月`;
 
-      const boostSign = sim.totalMonthlyNetBoostGrace >= 0 ? "+" : "";
-      document.getElementById("liveTotalMonthlyBoost").textContent =
-        `${boostSign}${formatNumber(sim.totalMonthlyNetBoostGrace)} 元/月`;
-      document.getElementById("liveAnnualBoost").textContent =
-        `相當於每年創造 ${boostSign}${((sim.totalMonthlyNetBoostGrace * 12) / 10000).toFixed(1)} 萬正現金流空間`;
+      const boostTitleEl = document.getElementById("liveBoostTitle");
+      const boostSubEl = document.getElementById("liveBoostSubtitle");
+      const boostValEl = document.getElementById("liveTotalMonthlyBoost");
+      const boostAnnualEl = document.getElementById("liveAnnualBoost");
+
+      if (sim.hasSmallReservoirConcept) {
+        if (boostTitleEl) boostTitleEl.textContent = "🌊 大小水庫【寬限期內】生活現金流結算";
+        if (boostSubEl) {
+          boostSubEl.textContent = `（配息 +${formatNumber(sim.bigReservoirMonthlyIncomeNtd)} － 月息 ${formatNumber(sim.graceMonthlyInterestNtd)} － 小水庫 ${formatNumber(sim.smallReservoirMonthlySaveNtd)}）`;
+        }
+        if (boostValEl) {
+          if (sim.postPlanNetBalanceNtd < 0) {
+            boostValEl.textContent = `僅需存 ${formatNumber(sim.clientMonthlySelfSaveNtd)} 元/月`;
+            boostValEl.className = "text-xl sm:text-2xl font-extrabold text-teal-800";
+          } else {
+            boostValEl.textContent = `+${formatNumber(sim.clientMonthlySurplusNtd)} 元/月`;
+            boostValEl.className = "text-xl sm:text-2xl font-extrabold text-emerald-700";
+          }
+        }
+        if (boostAnnualEl) {
+          const relSign = sim.releasedMonthlyCashflowNtd >= 0 ? "+" : "";
+          boostAnnualEl.textContent = `較原本月繳 ${formatNumber(sim.origMonthlyPay)}元 實質釋放 ${relSign}${formatNumber(sim.releasedMonthlyCashflowNtd)} 元/月`;
+        }
+      } else {
+        const pureNetNtd = sim.bigReservoirMonthlyIncomeNtd - sim.graceMonthlyInterestNtd;
+        const pureSign = pureNetNtd >= 0 ? "+" : "";
+        const boostSign = sim.totalMonthlyNetBoostGrace >= 0 ? "+" : "";
+        if (boostTitleEl) boostTitleEl.textContent = "✨ 寬限期內【實質淨現金流】";
+        if (boostSubEl) {
+          boostSubEl.textContent = `（配息 +${formatNumber(sim.bigReservoirMonthlyIncomeNtd)} 元 － 新方案月繳 ${formatNumber(sim.graceMonthlyInterestNtd)} 元）`;
+        }
+        if (boostValEl) {
+          boostValEl.textContent = `${pureSign}${formatNumber(pureNetNtd)} 元/月`;
+          boostValEl.className = pureNetNtd >= 0
+            ? "text-xl sm:text-2xl font-extrabold text-emerald-700"
+            : "text-xl sm:text-2xl font-extrabold text-rose-700";
+        }
+        if (boostAnnualEl) {
+          boostAnnualEl.textContent = `較規劃前(-${formatNumber(sim.origMonthlyPay)}元)來回改善 ${boostSign}${formatNumber(sim.totalMonthlyNetBoostGrace)} 元/月`;
+        }
+      }
+
+      // Render Live Multi-Stage Breakdown in Step 1 Right Column
+      const liveStagesTitleEl = document.getElementById("liveStagesTitle");
+      const liveStagesBadgeEl = document.getElementById("liveStagesModeBadge");
+      const liveStagesListEl = document.getElementById("liveStagesList");
+
+      if (liveStagesTitleEl) {
+        liveStagesTitleEl.textContent = `本案現金流階段一覽（共 ${sim.cashflowStages.length} 個階段）`;
+      }
+      if (liveStagesBadgeEl) {
+        if (sim.hasDifferentTrancheSchedule) {
+          liveStagesBadgeEl.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 border border-indigo-200";
+          liveStagesBadgeEl.textContent = "兩段寬限／年限不同（已自動切分過渡期）";
+        } else {
+          liveStagesBadgeEl.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-100 text-teal-800";
+          liveStagesBadgeEl.textContent = "兩段寬限／年限同步";
+        }
+      }
+      const step1ToggleBtn = document.getElementById("step1ToggleSmallVizBtn");
+      if (step1ToggleBtn) {
+        if (!sim.hasSmallReservoirConcept) {
+          step1ToggleBtn.classList.add("hidden");
+        } else {
+          step1ToggleBtn.classList.remove("hidden");
+          if (sim.showSmallInViz) {
+            step1ToggleBtn.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-600 text-white hover:bg-indigo-500 transition shadow-sm";
+            step1ToggleBtn.textContent = "💧 現金流已含小水庫（點擊切換）";
+          } else {
+            step1ToggleBtn.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 hover:bg-slate-300 transition";
+            step1ToggleBtn.textContent = "🏦 僅顯示房貸本息（點此含小水庫）";
+          }
+        }
+      }
+
+      if (liveStagesListEl) {
+        const badgeStyleMap = {
+          sky: "bg-sky-100 text-sky-800 border-sky-200",
+          indigo: "bg-indigo-100 text-indigo-800 border-indigo-200",
+          amber: "bg-amber-100 text-amber-900 border-amber-200",
+          teal: "bg-teal-100 text-teal-800 border-teal-200"
+        };
+        liveStagesListEl.innerHTML = sim.cashflowStages.map(st => {
+          const bClass = badgeStyleMap[st.badgeColor] || badgeStyleMap.sky;
+          const netVal = sim.showSmallInViz ? st.effectiveNetNtd : st.netAfterDividendNtd;
+          const outflowLabel = (sim.showSmallInViz && st.smallSaveNtd > 0)
+            ? `房貸 ${formatNumber(st.totalPayNtd)}＋小水庫 ${formatNumber(st.smallSaveNtd)}元`
+            : `月繳 ${formatNumber(st.totalPayNtd)}元`;
+          const netStr = netVal <= 0
+            ? `<span class="text-emerald-700 font-bold">配息覆蓋 +${formatNumber(Math.abs(netVal))}元</span>`
+            : `<span class="text-rose-700 font-bold">實質自存/自付 ${formatNumber(netVal)}元</span>`;
+          return `
+            <div class="bg-white rounded-lg px-2.5 py-2 border ${st.isTransitionStage ? 'border-indigo-300 bg-indigo-50/30' : 'border-slate-200/90'} flex flex-wrap items-center justify-between gap-1.5">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="shrink-0 text-[10px] font-extrabold px-1.5 py-0.5 rounded border ${bClass}">階段${st.index}｜${st.periodLabel}</span>
+                <span class="text-[11px] font-bold text-slate-800 truncate">${st.isTransitionStage ? '⚡ ' : ''}${st.stageTitle}</span>
+              </div>
+              <div class="text-right shrink-0 flex items-center gap-2">
+                <strong class="text-[11px] font-extrabold text-slate-900">${outflowLabel}</strong>
+                <span class="text-[10px]">${netStr}</span>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
 
       document.getElementById("confirmSummaryShort").textContent =
         `${appState.district} ${appState.areaPing}坪｜總貸 ${formatNumber(sim.totalNewLoanWan)}萬`;
@@ -2648,51 +2989,6 @@ const REAL_PRICE_DB = {
     // 7. CHARTS (STEP 1 & STEP 2)
     // ============================================================================
     function updateStep1Charts(sim) {
-      // 1. Cashflow Bar Chart
-      const ctxCf = document.getElementById("step1CashflowChart").getContext("2d");
-      const labelsCf = ["原房貸月付", "新方案首期月繳", "增貸每月預期配息", "寬限後本息月繳", "寬限後實質淨負擔"];
-      const dataCf = [
-        Math.round(sim.origMonthlyPay),
-        Math.round(sim.combinedInitialPay),
-        Math.round(sim.monthlyInvestIncome),
-        Math.round(sim.combinedPostGracePay),
-        Math.max(0, Math.round(sim.effectivePostGraceOutOfPocket))
-      ];
-      const colorsCf = ["#f43f5e", "#0284c7", "#10b981", "#f59e0b", "#0d9488"];
-
-      if (step1CashflowChartInstance) {
-        step1CashflowChartInstance.data.datasets[0].data = dataCf;
-        step1CashflowChartInstance.update();
-      } else {
-        step1CashflowChartInstance = new Chart(ctxCf, {
-          type: "bar",
-          data: {
-            labels: labelsCf,
-            datasets: [{
-              label: "每月金額 (元)",
-              data: dataCf,
-              backgroundColor: colorsCf,
-              borderRadius: 8
-            }]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-              legend: { display: false }
-            },
-            scales: {
-              y: {
-                beginAtZero: true,
-                ticks: {
-                  callback: function(val) { return val.toLocaleString() + "元"; }
-                }
-              }
-            }
-          }
-        });
-      }
-
       // 2. Real-Price 3-Year Trend Chart
       const ctxPr = document.getElementById("step1PriceChart").getContext("2d");
       const y24 = sim.distData.years[2024];
@@ -2759,10 +3055,19 @@ const REAL_PRICE_DB = {
       if (!canvas) return;
       const ctx = canvas.getContext("2d");
 
+      const ds1Label = sim.showSmallInViz
+        ? "新方案月流出總額（房貸＋小水庫儲蓄）(元/月)"
+        : "新方案應繳月付總額（不含小水庫）(元/月)";
+      const ds2Label = sim.showSmallInViz
+        ? "扣除活化配息後之實質月自存/負擔（含小水庫）(元/月)"
+        : "扣除活化配息後之實質月負擔（不含小水庫）(元/月)";
+
       if (step2TimelineChartInstance) {
         step2TimelineChartInstance.data.labels = sim.timelineYears;
         step2TimelineChartInstance.data.datasets[0].data = sim.timelineOrigPay;
+        step2TimelineChartInstance.data.datasets[1].label = ds1Label;
         step2TimelineChartInstance.data.datasets[1].data = sim.timelineNewPay;
+        step2TimelineChartInstance.data.datasets[2].label = ds2Label;
         step2TimelineChartInstance.data.datasets[2].data = sim.timelineNetBurden;
         step2TimelineChartInstance.update();
       } else {
@@ -2926,82 +3231,115 @@ const REAL_PRICE_DB = {
         </tr>
       `;
 
-      // Refinancing Cost & Break-even Box
-      const govRegFeeNtd = Math.round(sim.totalNewLoanWan * 10000 * 1.2 * 0.001);
-      const breakEvenMonths = sim.totalMonthlyNetBoostGrace > 0
-        ? Math.max(0.5, (appState.refiFeeWan * 10000) / sim.totalMonthlyNetBoostGrace).toFixed(1)
-        : "—";
+      // Bank Plan & Loan Structure Summary Box
       document.getElementById("masterRefiBreakEvenBox").innerHTML = `
-        <div class="font-bold text-slate-900">🧾 轉貸搬家成本與回本試算（依據 <a href="https://leveragetw.com/home-loan-refinance/" target="_blank" class="text-teal-700 underline">2026 轉增貸實務標準</a>）：</div>
-        <div>• <strong>地政設定規費試算：</strong>總貸 ${formatNumber(sim.totalNewLoanWan)} 萬 × 1.2 倍設定 ＝ ${formatNumber(sim.totalNewLoanWan * 1.2)} 萬，千分之 1 規費約 <strong>${formatNumber(govRegFeeNtd)} 元</strong>。</div>
-        <div>• <strong>總搬家成本預估：</strong>約 <strong>${appState.refiFeeWan.toFixed(1)} 萬元</strong>（${planInfo.feeNote}）。</div>
-        <div>• <strong>活化效益回本速度：</strong>以寬限期內每月淨現金流改善 <strong>${formatNumber(Math.max(0, sim.totalMonthlyNetBoostGrace))} 元/月</strong> 計算，僅需約 <strong>${breakEvenMonths} 個月</strong> 即可完全回收轉貸搬家成本！</div>
+        <div class="font-bold text-slate-900">🏦 新銀行申貸結構與活化額度摘要（參考 <a href="https://leveragetw.com/home-loan-refinance/" target="_blank" class="text-teal-700 underline">2026 銀行轉增貸方案</a>）：</div>
+        <div>• <strong>申貸總額與成數：</strong>總申貸 <strong>${formatNumber(sim.totalNewLoanWan)} 萬元</strong>（佔實價估值 ${sim.ltvUsedPct.toFixed(1)}%），完整代償原餘額 ${formatNumber(sim.origBalanceWan)} 萬後，實際釋放 <strong>${formatNumber(sim.netCashOutWan)} 萬元</strong> 活化本金。</div>
+        <div>• <strong>專案備註：</strong>${planInfo.feeNote}。</div>
       `;
 
-      // Section 3: Multi-Stage Timeline Cards
-      const g1 = sim.t1.graceYears;
-      const g2 = sim.t2.graceYears;
-      const minG = Math.min(g1, g2);
-      const maxG = Math.max(g1, g2);
-
-      let stage2Title = "第二階段：寬限期過渡階段";
-      let stage2Pay = sim.combinedPostGracePay;
-      let stage2Desc = "兩段寬限期同步結束，進入穩定本息攤還";
-      if (g1 !== g2) {
-        const midYr = minG + 1;
-        const p1Mid = midYr <= g1 ? sim.t1GracePay : sim.t1AmortPay;
-        const p2Mid = midYr <= g2 ? sim.t2GracePay : sim.t2AmortPay;
-        stage2Pay = p1Mid + p2Mid;
-        stage2Title = `第二階段：第 ${minG + 1}～${maxG} 年（分段寬限過渡期）`;
-        stage2Desc = g1 > g2
-          ? `增貸部位開始攤還本息，轉貸部位仍享寬限期純繳息`
-          : `轉貸部位開始攤還本息，增貸部位仍享寬限期純繳息`;
-      } else if (maxG > 0) {
-        stage2Title = `第二階段：第 ${maxG + 1} 年起（寬限期滿進入本息均攤）`;
-        stage2Pay = sim.combinedPostGracePay;
-        stage2Desc = `轉貸與增貸同步結束 ${maxG} 年寬限期，啟動預備金水庫協同還款`;
+      // Section 3: Dynamic Multi-Stage Timeline Cards (1 to 4+ stages strictly synced with T1 & T2 grace/years)
+      const stageCardsContainer = document.getElementById("masterTimelineStageCards");
+      const stageCount = sim.cashflowStages.length;
+      if (stageCount <= 1) {
+        stageCardsContainer.className = "grid grid-cols-1 gap-4";
+      } else if (stageCount === 2) {
+        stageCardsContainer.className = "grid grid-cols-1 md:grid-cols-2 gap-4";
+      } else if (stageCount === 3) {
+        stageCardsContainer.className = "grid grid-cols-1 md:grid-cols-3 gap-4";
       } else {
-        stage2Title = `第二階段：全期本息平均攤還（無寬限期）`;
-        stage2Pay = sim.combinedPostGracePay;
-        stage2Desc = `首月起即開始償還本金，負債餘額逐月下降`;
+        stageCardsContainer.className = "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4";
       }
 
-      const stage2Net = stage2Pay - sim.monthlyInvestIncome;
+      const cardThemeMap = {
+        sky:    { box: "bg-sky-50 border-sky-200", title: "text-sky-800", val: "text-sky-950", sep: "border-sky-200/70" },
+        indigo: { box: "bg-indigo-50 border-indigo-300", title: "text-indigo-800", val: "text-indigo-950", sep: "border-indigo-200/70" },
+        amber:  { box: "bg-amber-50 border-amber-200", title: "text-amber-900", val: "text-amber-950", sep: "border-amber-200/70" },
+        teal:   { box: "bg-teal-50 border-teal-200", title: "text-teal-800", val: "text-teal-950", sep: "border-teal-200/70" }
+      };
 
-      document.getElementById("masterTimelineStageCards").innerHTML = `
-        <div class="rounded-2xl p-4 bg-sky-50 border border-sky-200 space-y-1.5">
-          <div class="text-xs font-bold text-sky-700">第一階段：${minG > 0 ? `前 ${minG} 年（黃金寬限期）` : '首年啟動期'}</div>
-          <div class="text-xl font-extrabold text-sky-950">月繳 ${formatNumber(sim.combinedInitialPay)} 元</div>
-          <div class="text-xs text-slate-600">預期配息流入：<strong class="text-emerald-700">+${formatNumber(sim.monthlyInvestIncome)} 元/月</strong></div>
-          <div class="text-xs font-bold ${sim.combinedInitialPay - sim.monthlyInvestIncome <= 0 ? 'text-emerald-700' : 'text-sky-900'} pt-1 border-t border-sky-200/70">
-            ${sim.combinedInitialPay - sim.monthlyInvestIncome <= 0
-              ? `🎉 配息全額覆蓋月付，每月還淨多出 +${formatNumber(Math.abs(sim.combinedInitialPay - sim.monthlyInvestIncome))} 元！`
-              : `實質月掏腰包僅需：${formatNumber(sim.combinedInitialPay - sim.monthlyInvestIncome)} 元/月（較原月付省 ${formatNumber(sim.origMonthlyPay - (sim.combinedInitialPay - sim.monthlyInvestIncome))} 元）`
-            }
-          </div>
-        </div>
+      // Sync Section 3 Toggle Buttons & Legend Labels
+      const toggleGroup = document.getElementById("sec3SmallVizToggleGroup");
+      const incBtn = document.getElementById("vizIncludeSmallBtn");
+      const excBtn = document.getElementById("vizExcludeSmallBtn");
+      const legNewPay = document.getElementById("legendNewPayLabel");
+      const legNetBurden = document.getElementById("legendNetBurdenLabel");
+      const vizHint = document.getElementById("sec3VizStatusHint");
 
-        <div class="rounded-2xl p-4 bg-teal-50 border border-teal-200 space-y-1.5">
-          <div class="text-xs font-bold text-teal-800">${stage2Title}</div>
-          <div class="text-xl font-extrabold text-teal-950">月繳 ${formatNumber(stage2Pay)} 元</div>
-          <div class="text-xs text-slate-600">${stage2Desc}</div>
-          <div class="text-xs font-bold text-teal-900 pt-1 border-t border-teal-200/70">
-            扣除配息後實質月付：${stage2Net >= 0 ? formatNumber(stage2Net) + ' 元/月' : '配息完全覆蓋 (+' + formatNumber(Math.abs(stage2Net)) + ' 元)'}
-          </div>
-        </div>
+      if (toggleGroup) {
+        if (!sim.hasSmallReservoirConcept) {
+          toggleGroup.classList.add("hidden");
+        } else {
+          toggleGroup.classList.remove("hidden");
+          if (sim.showSmallInViz) {
+            if (incBtn) incBtn.className = "px-3 py-1 rounded-lg text-xs font-extrabold bg-indigo-600 text-white shadow-sm transition";
+            if (excBtn) excBtn.className = "px-3 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition";
+          } else {
+            if (incBtn) incBtn.className = "px-3 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition";
+            if (excBtn) excBtn.className = "px-3 py-1 rounded-lg text-xs font-extrabold bg-slate-800 text-white shadow-sm transition";
+          }
+        }
+      }
 
-        <div class="rounded-2xl p-4 bg-amber-50 border border-amber-200 space-y-1.5">
-          <div class="text-xs font-bold text-amber-900">第三階段：本息攤還期 vs 原房貸負擔對比</div>
-          <div class="text-xl font-extrabold text-amber-950">實質淨付 ${formatNumber(Math.max(0, sim.effectivePostGraceOutOfPocket))} 元</div>
-          <div class="text-xs text-slate-600">帳面應繳 ${formatNumber(sim.combinedPostGracePay)} 元 － 配息 ${formatNumber(sim.monthlyInvestIncome)} 元</div>
-          <div class="text-xs font-bold text-amber-900 pt-1 border-t border-amber-200/70">
-            ${sim.effectivePostGraceOutOfPocket <= sim.origMonthlyPay
-              ? `✅ 即使寬限期結束，實質負擔仍比原月付 (${formatNumber(sim.origMonthlyPay)}元) 少繳 ${formatNumber(sim.origMonthlyPay - sim.effectivePostGraceOutOfPocket)} 元/月！`
-              : `⚠️ 寬限期後實質月付較原月付增加 ${formatNumber(sim.effectivePostGraceOutOfPocket - sim.origMonthlyPay)} 元，由「一號水庫預備金」自動補貼平滑。`
-            }
+      if (legNewPay) {
+        legNewPay.textContent = sim.showSmallInViz
+          ? "新方案月流出總額（房貸＋小水庫儲蓄）"
+          : "新方案房貸月繳總額（不含小水庫）";
+      }
+      if (legNetBurden) {
+        legNetBurden.textContent = sim.showSmallInViz
+          ? "扣配息後實質月自存/負擔（含小水庫）"
+          : "扣配息後實質月負擔（不含小水庫）";
+      }
+      if (vizHint) {
+        if (!sim.hasSmallReservoirConcept) {
+          vizHint.textContent = "目前未啟用儲蓄小水庫，圖表僅顯示房貸本息與配息";
+          vizHint.className = "text-[11px] font-semibold text-slate-500";
+        } else if (sim.showSmallInViz) {
+          vizHint.textContent = `💧 已將小水庫月存（${formatNumber(sim.smallReservoirMonthlySaveNtd)}元/月，前${sim.smallBaseYears}年）納入卡片與折線圖`;
+          vizHint.className = "text-[11px] font-bold text-indigo-700";
+        } else {
+          vizHint.textContent = "🏦 目前為純房貸本息檢視模式（未計入小水庫儲蓄金額）";
+          vizHint.className = "text-[11px] font-bold text-slate-700";
+        }
+      }
+
+      stageCardsContainer.innerHTML = sim.cashflowStages.map(st => {
+        const th = cardThemeMap[st.badgeColor] || cardThemeMap.sky;
+        const includeSmallThisStage = sim.showSmallInViz && st.smallSaveNtd > 0;
+        const displayOutflow = includeSmallThisStage ? st.effectiveOutflowNtd : st.totalPayNtd;
+        const displayNet = includeSmallThisStage ? st.effectiveNetNtd : st.netAfterDividendNtd;
+
+        const netMsg = displayNet <= 0
+          ? `<span class="text-emerald-700">🎉 配息全額覆蓋，每月淨多出 +${formatNumber(Math.abs(displayNet))} 元</span>`
+          : includeSmallThisStage
+            ? `<span class="text-indigo-800">扣除配息後實質月自存：${formatNumber(displayNet)} 元/月</span>`
+            : `<span class="text-rose-700">扣除配息後實質月付：${formatNumber(displayNet)} 元/月</span>`;
+
+        return `
+          <div class="rounded-2xl p-4 border ${st.isTransitionStage ? 'border-2 border-indigo-400 shadow-sm' : ''} ${th.box} flex flex-col justify-between space-y-2">
+            <div class="space-y-1">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-xs font-extrabold ${th.title}">第 ${st.index} 階段｜${st.periodLabel}</span>
+                <span class="text-[11px] font-semibold text-slate-500">共 ${st.durationYears} 年</span>
+              </div>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-xs font-bold text-slate-800">${st.stageTitle}</span>
+                ${st.isTransitionStage ? '<span class="text-[10px] font-extrabold bg-indigo-600 text-white px-1.5 py-0.2 rounded">⚡ 分段轉折</span>' : ''}
+              </div>
+              <div class="text-xl font-extrabold ${th.val}">
+                ${includeSmallThisStage ? `總流出 ${formatNumber(displayOutflow)} 元` : `月繳 ${formatNumber(displayOutflow)} 元`}
+              </div>
+              <div class="text-[11px] text-slate-600">${st.detailNote}</div>
+              ${includeSmallThisStage ? `<div class="text-[11px] font-bold text-indigo-700 bg-white/80 px-2 py-0.5 rounded border border-indigo-200 inline-block">＋ 含小水庫月存 ${formatNumber(st.smallSaveNtd)} 元</div>` : ''}
+            </div>
+            <div class="text-xs font-bold pt-2 border-t ${th.sep} space-y-0.5">
+              <div class="text-[11px] font-medium text-slate-500">預期活化配息：+${formatNumber(sim.monthlyInvestIncome)} 元/月</div>
+              <div>${netMsg}</div>
+            </div>
           </div>
-        </div>
-      `;
+        `;
+      }).join("");
 
       // =========================================================================
       // DYNAMIC STEP 2 RENDERING BASED ON MODULE 5 CONDITION (hasSmallReservoirConcept)
@@ -3160,8 +3498,17 @@ const REAL_PRICE_DB = {
           `;
         }
 
+        const diffScheduleNoticeHtml = sim.hasDifferentTrancheSchedule
+          ? `<div class="p-3.5 rounded-xl bg-indigo-50 border border-indigo-300 flex items-start gap-2.5 text-xs">
+              <span class="px-2 py-0.5 rounded bg-indigo-600 text-white font-bold shrink-0">分段轉折檢核</span>
+              <div class="text-indigo-950 leading-relaxed">
+                <strong>偵測到您輸入的兩段貸款「寬限期或年限不同」：</strong>轉貸（${sim.t1.years}年期／寬限 ${sim.t1.graceYears}年）與增貸（${sim.t2.years}年期／寬限 ${sim.t2.graceYears}年），因此本案實際現金流共分為 <strong>${sim.cashflowStages.length} 個階段</strong>（${sim.cashflowStages.map(s => `${s.periodLabel}月繳${formatNumber(s.totalPayNtd)}元`).join(" ➔ ")}）。上方試算為<strong>第 1 階段（${sim.cashflowStages[0]?.periodLabel || '首期'}）</strong>基準，過渡階段與各期精確變化已同步展開於下方「三、未來全期現金流時間軸」。
+              </div>
+            </div>`
+          : "";
+
         if (optListEl) {
-          optListEl.innerHTML = `
+          optListEl.innerHTML = diffScheduleNoticeHtml + `
             <div class="p-3.5 rounded-xl bg-teal-50/70 border border-teal-200 flex items-start gap-2.5 text-xs">
               <span class="px-2 py-0.5 rounded bg-teal-700 text-white font-bold shrink-0">@房產活化大師 審查結論</span>
               <div class="text-slate-700 leading-relaxed">
@@ -3372,8 +3719,17 @@ const REAL_PRICE_DB = {
           `;
         }
 
+        const diffScheduleNoticeHtmlB = sim.hasDifferentTrancheSchedule
+          ? `<div class="p-3.5 rounded-xl bg-indigo-50 border border-indigo-300 flex items-start gap-2.5 text-xs">
+              <span class="px-2 py-0.5 rounded bg-indigo-600 text-white font-bold shrink-0">分段轉折檢核</span>
+              <div class="text-indigo-950 leading-relaxed">
+                <strong>偵測到兩段貸款「寬限期或年限不同」：</strong>轉貸（${sim.t1.years}年期／寬限 ${sim.t1.graceYears}年）與增貸（${sim.t2.years}年期／寬限 ${sim.t2.graceYears}年），全期共分為 <strong>${sim.cashflowStages.length} 個階段</strong>（${sim.cashflowStages.map(s => `${s.periodLabel}月繳${formatNumber(s.totalPayNtd)}元`).join(" ➔ ")}）。請特別留意較早結束寬限期的階段就會提前迎來月付跳升！
+              </div>
+            </div>`
+          : "";
+
         if (optListEl) {
-          optListEl.innerHTML = `
+          optListEl.innerHTML = diffScheduleNoticeHtmlB + `
             <div class="p-4 rounded-xl bg-amber-50 border border-amber-300 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
               <div class="space-y-1">
                 <div class="font-extrabold text-amber-950 flex items-center gap-1.5">
@@ -3604,6 +3960,13 @@ const REAL_PRICE_DB = {
     // 9. EVENT LISTENERS & INTERACTIVITY WIRING
     // ============================================================================
     function switchView(stepNum) {
+      if (stepNum === 2) {
+        const simCheck = computeFullSimulation();
+        if (appState.hasExistingLoan && simCheck.totalNewLoanWan < simCheck.origBalanceWan) {
+          showToast("⚠️ 新銀行貸款金額小於原始貸款餘額，不符合房產活化概念，無法進入下一頁規劃！");
+          return false;
+        }
+      }
       const s1 = document.getElementById("step1View");
       const s2 = document.getElementById("step2View");
       const b1 = document.getElementById("navStep1Btn");
@@ -3679,7 +4042,6 @@ const REAL_PRICE_DB = {
       document.getElementById("tranche2GraceInput").value = String(appState.tranche2.graceYears);
 
       document.getElementById("targetYieldInput").value = appState.targetYieldPct;
-      document.getElementById("refiFeeInput").value = appState.refiFeeWan;
 
       document.getElementById("clientNameInput").value = appState.clientName;
       document.getElementById("clientAgeJobInput").value = appState.clientAgeJob;
@@ -3723,8 +4085,9 @@ const REAL_PRICE_DB = {
       document.getElementById("navStep1Btn").addEventListener("click", () => switchView(1));
       document.getElementById("navStep2Btn").addEventListener("click", () => switchView(2));
       document.getElementById("launchMasterBtn").addEventListener("click", () => {
-        switchView(2);
-        showToast("已根據所有輸入參數啟動 @房產活化大師 產出專屬規劃報告！");
+        if (switchView(2) !== false) {
+          showToast("已根據所有輸入參數啟動 @房產活化大師 產出專屬規劃報告！");
+        }
       });
       document.getElementById("backToStep1Btn").addEventListener("click", () => switchView(1));
 
@@ -4115,21 +4478,21 @@ const REAL_PRICE_DB = {
         appState.targetYieldPct = parseFloat(e.target.value) || 5.5;
         renderAll();
       });
-      document.getElementById("refiFeeInput").addEventListener("input", (e) => {
-        appState.refiFeeWan = Math.max(0, parseFloat(e.target.value) || 0);
-        renderAll();
-      });
-      document.getElementById("autoCalcFeeBtn").addEventListener("click", () => {
-        const totalLoan = appState.loanMode === "split"
-          ? appState.tranche1.amountWan + appState.tranche2.amountWan
-          : appState.singleLoan.amountWan;
-        // 0.12% government registration fee + ~1.5萬 bank & scrivener fee
-        const estFee = Number(((totalLoan * 0.0012) + 1.5).toFixed(1));
-        appState.refiFeeWan = estFee;
-        document.getElementById("refiFeeInput").value = estFee;
-        renderAll();
-        showToast(`已自動試算搬家成本（含設定規費與開辦代書費）：${estFee} 萬元`);
-      });
+      const fixUnderBtn = document.getElementById("fixUnderOrigLoanBtn");
+      if (fixUnderBtn) {
+        fixUnderBtn.addEventListener("click", () => {
+          const origBal = appState.hasExistingLoan ? appState.origLoanBalanceWan : 0;
+          if (appState.loanMode === "split") {
+            appState.tranche1.amountWan = origBal;
+            document.getElementById("tranche1AmountInput").value = origBal;
+          } else {
+            appState.singleLoan.amountWan = origBal;
+            document.getElementById("singleTotalAmountInput").value = origBal;
+          }
+          renderAll();
+          showToast(`已將新銀行貸款補足至原始貸款餘額：${origBal} 萬元`);
+        });
+      }
 
       // Module 4: Toggle Fill vs Skip (Clear All Client Info)
       function setClientInfoMode(shouldFill) {
@@ -4237,6 +4600,35 @@ const REAL_PRICE_DB = {
           renderAll();
         });
       }
+      // Dynamic Toggle Buttons: Include vs Exclude Small Reservoir in Cashflow Visualization
+      const vizIncBtn = document.getElementById("vizIncludeSmallBtn");
+      const vizExcBtn = document.getElementById("vizExcludeSmallBtn");
+      const step1SmallBtn = document.getElementById("step1ToggleSmallVizBtn");
+
+      if (vizIncBtn) {
+        vizIncBtn.addEventListener("click", () => {
+          appState.includeSmallInCashflowViz = true;
+          renderAll();
+          showToast("已切換為【納入小水庫儲蓄】現金流檢視模式");
+        });
+      }
+      if (vizExcBtn) {
+        vizExcBtn.addEventListener("click", () => {
+          appState.includeSmallInCashflowViz = false;
+          renderAll();
+          showToast("已切換為【僅看房貸本息（不含小水庫）】現金流檢視模式");
+        });
+      }
+      if (step1SmallBtn) {
+        step1SmallBtn.addEventListener("click", () => {
+          appState.includeSmallInCashflowViz = !appState.includeSmallInCashflowViz;
+          renderAll();
+          showToast(appState.includeSmallInCashflowViz
+            ? "已將小水庫月存納入現金流階段與時間軸圖表"
+            : "已切換為僅看房貸本息（不含小水庫）");
+        });
+      }
+
       const srMultInput = document.getElementById("smallReservoirMultInput");
       if (srMultInput) {
         srMultInput.addEventListener("input", (e) => {
@@ -4353,21 +4745,7 @@ const REAL_PRICE_DB = {
         });
       });
 
-      // Right Chart Tabs
-      document.getElementById("chartTabCashflow").addEventListener("click", () => {
-        document.getElementById("cashflowChartWrapper").classList.remove("hidden");
-        document.getElementById("priceChartWrapper").classList.add("hidden");
-        document.getElementById("chartTabCashflow").className = "px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-900 text-white";
-        document.getElementById("chartTabPrice").className = "px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200";
-        document.getElementById("chartSubLabel").textContent = "單位：新台幣 (元/月)";
-      });
-      document.getElementById("chartTabPrice").addEventListener("click", () => {
-        document.getElementById("priceChartWrapper").classList.remove("hidden");
-        document.getElementById("cashflowChartWrapper").classList.add("hidden");
-        document.getElementById("chartTabPrice").className = "px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-900 text-white";
-        document.getElementById("chartTabCashflow").className = "px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200";
-        document.getElementById("chartSubLabel").textContent = "單位：萬元 / 坪 (2024–2026)";
-      });
+
 
       // Top Scenario Presets
       document.getElementById("presetCase1").addEventListener("click", () => {
