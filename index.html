@@ -1083,47 +1083,75 @@
         </div>
       </div>
 
-      <!-- SECTION 3: 未來全期現金流時間軸與視覺化圖表 -->
-      <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 card-shadow space-y-5">
-        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
-          <div class="flex items-center gap-2">
-            <span class="w-2.5 h-6 bg-indigo-600 rounded-full"></span>
+      <!-- SECTION 3: 未來全期現金流時間軸模擬（REAC 配息與每月現金流階段圖風格） -->
+      <div class="bg-[#faf9f5] rounded-2xl border border-slate-200 card-shadow overflow-hidden">
+        <!-- Navy Executive Header Banner -->
+        <div class="bg-[#162a45] text-white px-5 sm:px-7 py-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-1 h-10 bg-[#c89d54] rounded-full shrink-0"></div>
             <div>
-              <h3 class="font-bold text-base text-slate-900">三、未來全期現金流時間軸模擬（含兩段式寬限期轉折＆小水庫連動）</h3>
-              <p id="sec3TimelineSubtitle" class="text-xs text-slate-500">完整模擬第 1 年至貸款期滿之「每月房貸＋小水庫儲蓄」、「活化配息」與「實質月負擔淨額」</p>
+              <h3 class="font-extrabold text-lg sm:text-xl tracking-wide text-white">三、配息與每月現金流階段圖</h3>
+              <p id="sec3TimelineSubtitle" class="text-xs text-[#d1c5ae] mt-0.5">原房貸轉貸 + 新增貸款 · 臺北市士林區 · 2026-12-01</p>
             </div>
           </div>
 
-          <!-- Dynamic Toggle Button: Include vs Exclude Small Reservoir in Cashflow Visualization -->
-          <div class="flex flex-wrap items-center gap-2">
-            <div id="sec3SmallVizToggleGroup" class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
-              <button type="button" id="vizIncludeSmallBtn" class="px-3 py-1 rounded-lg text-xs font-extrabold bg-indigo-600 text-white shadow-sm transition">
+          <div class="flex flex-wrap items-center gap-3">
+            <!-- Dynamic Toggle Button: Include vs Exclude Small Reservoir in Cashflow Visualization -->
+            <div id="sec3SmallVizToggleGroup" class="inline-flex rounded-xl bg-slate-900/60 p-1 border border-white/15 no-print">
+              <button type="button" id="vizIncludeSmallBtn" class="px-3 py-1 rounded-lg text-xs font-extrabold bg-[#c89d54] text-slate-950 shadow-sm transition">
                 💧 納入小水庫儲蓄
               </button>
-              <button type="button" id="vizExcludeSmallBtn" class="px-3 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">
+              <button type="button" id="vizExcludeSmallBtn" class="px-3 py-1 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition">
                 🏦 僅看房貸本息
               </button>
             </div>
+            <div class="text-right hidden sm:block pl-2 border-l border-white/15">
+              <div class="text-sm font-extrabold tracking-widest text-[#e2c286]">REAC</div>
+              <div class="text-[11px] text-slate-300">月付款 / 新台幣元</div>
+            </div>
           </div>
         </div>
 
-        <!-- Dynamic Legend Row -->
-        <div class="flex flex-wrap items-center justify-between gap-2 text-xs bg-slate-50 px-3.5 py-2 rounded-xl border border-slate-200/80">
-          <div class="flex flex-wrap items-center gap-4">
-            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-rose-400 inline-block"></span> 原房貸月付</span>
-            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-sky-500 inline-block"></span> <span id="legendNewPayLabel">新方案月繳總額（含小水庫儲蓄）</span></span>
-            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-emerald-500 inline-block"></span> <span id="legendNetBurdenLabel">扣配息後實質月負擔（含小水庫）</span></span>
+        <!-- Body: Summary Rows + Visual Timeline Stage Diagram -->
+        <div class="p-5 sm:p-7 space-y-5">
+          <!-- Loan Summary Lines (Top of REAC Diagram) -->
+          <div id="reacLoanSummaryLines" class="space-y-2 pb-4 border-b border-slate-200/80 text-xs sm:text-sm">
           </div>
-          <span id="sec3VizStatusHint" class="text-[11px] font-bold text-indigo-700">目前已將小水庫月存納入下方卡片與折線圖計算</span>
-        </div>
 
-        <!-- Multi-Stage Timeline Cards -->
-        <div id="masterTimelineStageCards" class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        </div>
+          <!-- Status Hint & Optional Line Chart Toggle -->
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span id="sec3VizStatusHint" class="text-[11px] font-bold text-indigo-700">目前已將小水庫月存納入現金流階段圖計算</span>
+            <button type="button" id="toggleSec3LineChartBtn" class="text-xs font-bold text-[#162a45] hover:text-teal-700 bg-white border border-slate-300 px-3 py-1 rounded-lg shadow-sm transition no-print">
+              📈 展開／收合 30 年逐年折線趨勢圖
+            </button>
+          </div>
 
-        <!-- 30-Year Trajectory Chart -->
-        <div class="relative h-72 w-full bg-slate-50/60 p-3 rounded-2xl border border-slate-200">
-          <canvas id="step2TimelineChart"></canvas>
+          <!-- Main REAC Stage Matrix Diagram (Dynamically rendered into #masterTimelineStageCards) -->
+          <div class="overflow-x-auto pb-2">
+            <div id="masterTimelineStageCards" class="min-w-[680px]">
+            </div>
+          </div>
+
+          <!-- Disclaimers (Exact REAC Footnote Style) -->
+          <div class="pt-3 border-t border-slate-200/80 text-[11px] text-slate-500 leading-relaxed space-y-1">
+            <div>金額為元 / 月；範圍表示階段內最低至最高月金額，非固定配息保證。合計包含全部貸款。</div>
+            <div>本資料僅為假設條件下之情境試算，非保證收益。配息可能來自本金，實際投資價值及現金流將受市場、利率、匯率及相關費用影響，貸款條件與寬限期以銀行實際核准為準。</div>
+            <div>各階段等寬呈現，非時間比例。月付為情境試算，實際條件與金額以金融機構核准為準。</div>
+          </div>
+
+          <!-- Collapsible 30-Year Trajectory Chart (Preserved as optional detailed view) -->
+          <div id="sec3LineChartCollapsible" class="hidden pt-4 border-t border-slate-200 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs bg-white px-3.5 py-2 rounded-xl border border-slate-200">
+              <div class="flex flex-wrap items-center gap-4">
+                <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-rose-400 inline-block"></span> 原房貸月付</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-sky-500 inline-block"></span> <span id="legendNewPayLabel">新方案月流出總額（房貸＋小水庫儲蓄）</span></span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-emerald-500 inline-block"></span> <span id="legendNetBurdenLabel">扣配息後實質月自存/負擔（含小水庫）</span></span>
+              </div>
+            </div>
+            <div class="relative h-72 w-full bg-white p-3 rounded-2xl border border-slate-200">
+              <canvas id="step2TimelineChart"></canvas>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -1205,15 +1233,15 @@
         </div>
       </div>
 
-      <!-- MODAL: @簡報助手 PPTX 簡報生成與指令連動視窗 -->
+      <!-- MODAL: @簡報助手 ＆ Canva/Gamma 跨平台旗艦簡報指令中樞 -->
       <div id="slideHelperModal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4 no-print">
-        <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto border border-slate-200 shadow-2xl p-6 space-y-4">
+        <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[92vh] overflow-y-auto border border-slate-200 shadow-2xl p-6 space-y-4">
           <div class="flex items-center justify-between border-b border-slate-200 pb-3">
             <div class="flex items-center gap-2.5">
-              <span class="w-9 h-9 rounded-xl bg-indigo-600 text-white font-extrabold flex items-center justify-center text-base">PPT</span>
+              <span class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-amber-500 text-white font-extrabold flex items-center justify-center text-sm shadow">PPTX</span>
               <div>
-                <h3 class="text-base sm:text-lg font-extrabold text-slate-900">@簡報助手｜可編輯 PPTX 簡報生成中樞</h3>
-                <p class="text-xs text-slate-500">已自動帶入 @房產活化大師 精算完成之大小水庫與三大退場劇場數據</p>
+                <h3 class="text-base sm:text-lg font-extrabold text-slate-900">旗艦顧問簡報指令中樞｜@簡報助手 ＆ Canva / Gamma 跨平台版</h3>
+                <p class="text-xs text-slate-500">結合 5 大視覺說服規範（清晰表格・生動流程圖・情境背景・Hero大數字・前後對比）與客戶動態風格引擎</p>
               </div>
             </div>
             <button type="button" id="closeSlideModalBtn" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">
@@ -1221,23 +1249,44 @@
             </button>
           </div>
 
-          <div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-4 text-xs sm:text-sm text-indigo-950 space-y-2">
-            <div class="font-bold text-indigo-900 flex items-center gap-1.5">
-              <span>🚀</span> 如何立即取得可編輯的 PPTX 簡報檔案？
+          <!-- Dynamic Visual Theme Selector Row -->
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="space-y-0.5">
+              <div class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                <span>🎨 依客戶狀態自動配對之視覺風格：</span>
+                <span id="slideThemeDetectedBadge" class="px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-900 border border-teal-300 font-extrabold text-[11px]">🌊 清透活水 × 晨曦暖金</span>
+              </div>
+              <div class="text-[11px] text-slate-500">系統會依條件四客戶屬性自動切換色票與生圖隱喻，您亦可於右側手動改選其他情境風格</div>
             </div>
-            <p class="text-xs text-slate-700 leading-relaxed">
-              系統已為您自動生成並複製下方的 <strong>@簡報助手 專屬召喚指令</strong>！您只需點擊下方「<strong>一鍵複製 @簡報助手 指令</strong>」，然後<strong>直接貼回右側/下方的對話框送出</strong>（或直接輸入「請照這份結果幫我用 @簡報助手 製作 PPTX 簡報」），AI 就會立刻啟動 <code>@簡報助手</code> 技能為您編譯並產出可下載編輯的 <code>.pptx</code> 簡報檔！
-            </p>
+            <select id="slideThemeOverrideSelect" class="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="auto" selected>🤖 依客戶狀態自動推薦（預設）</option>
+              <option value="aqua_gold">🌊 清透活水 × 晨曦暖金（穩健減壓・毛玻璃風）</option>
+              <option value="champagne_green">🌿 溫潤米白 × 香檳金 × 墨綠（退休終身俸風格）</option>
+              <option value="private_bank_navy">🏛️ 私人銀行深海軍藍 × 流金（企業主・高效率槓桿）</option>
+            </select>
+          </div>
+
+          <!-- Two-Tab Switcher: @簡報助手 vs Canva/Gamma 跨平台通用 -->
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
+              <button type="button" id="slideTabAssistantBtn" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-indigo-600 text-white shadow-sm transition">
+                🎯 分頁一：@簡報助手 專屬指令（產出可編輯 PPTX）
+              </button>
+              <button type="button" id="slideTabUniversalBtn" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">
+                🎨 分頁二：Canva / Gamma / 多工具通用簡報腳本
+              </button>
+            </div>
+            <button type="button" id="copySlidePromptBtn" class="px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-teal-600 hover:from-indigo-500 hover:to-teal-500 text-white text-xs font-extrabold shadow transition">
+              📋 一鍵複製目前分頁指令
+            </button>
+          </div>
+
+          <div id="slideTabGuideBox" class="bg-indigo-50 border border-indigo-200 rounded-xl px-3.5 py-2.5 text-xs text-indigo-950 leading-relaxed">
+            <strong>💡 使用方式（@簡報助手模式）：</strong>點擊右上角「一鍵複製」後直接貼回對話框送出，<code>@簡報助手</code> 將為您編譯 100% 原生可編輯 <code>.pptx</code>（含無字留白背景插圖、可改字表格與超大號 KPI 數字），下載後可直接匯入 PowerPoint 或 Canva 微調！
           </div>
 
           <div>
-            <div class="flex items-center justify-between mb-1.5">
-              <label for="slideHelperPromptTextarea" class="text-xs font-bold text-slate-700">📋 專屬 @簡報助手 結構化簡報生成指令稿（含全部精算數據）：</label>
-              <button type="button" id="copySlidePromptBtn" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow transition">
-                📋 一鍵複製 @簡報助手 指令
-              </button>
-            </div>
-            <textarea id="slideHelperPromptTextarea" readonly rows="10" class="w-full rounded-xl bg-slate-900 text-amber-200 font-mono text-xs p-4 border border-slate-700 focus:outline-none"></textarea>
+            <textarea id="slideHelperPromptTextarea" readonly rows="14" class="w-full rounded-xl bg-slate-900 text-amber-100 font-mono text-xs p-4 border border-slate-700 leading-relaxed focus:outline-none"></textarea>
           </div>
         </div>
       </div>
@@ -2026,6 +2075,8 @@ const REAL_PRICE_DB = {
       smallBaseYears: 20, // 存 20 年
       smallReservoirMult: 360, // 複利效果 360 萬
       includeSmallInCashflowViz: true, // 現金流階段與折線圖是否納入小水庫月存試算
+      slidePromptMode: "assistant", // 'assistant' (@簡報助手) or 'universal' (Canva/Gamma/多工具通用)
+      slideThemeOverride: "auto", // 'auto' | 'aqua_gold' | 'champagne_green' | 'private_bank_navy'
       refiFeeWan: 3.8,
       includeClientInfo: true,
       initialPlan: "目標以房養貸：希望增貸資金的配息完全覆蓋房貸，寬限期內利用活化金額產生純被動淨8%現金流，然後搭配一個儲蓄小水庫，讓他可以複利成長到20年後寬限期後不需自行貼錢，直接夠付房貸。(小水庫的成長規律大約如下:每個月存1萬，存20年後複利效果360萬)",
@@ -3238,25 +3289,46 @@ const REAL_PRICE_DB = {
         <div>• <strong>專案備註：</strong>${planInfo.feeNote}。</div>
       `;
 
-      // Section 3: Dynamic Multi-Stage Timeline Cards (1 to 4+ stages strictly synced with T1 & T2 grace/years)
-      const stageCardsContainer = document.getElementById("masterTimelineStageCards");
-      const stageCount = sim.cashflowStages.length;
-      if (stageCount <= 1) {
-        stageCardsContainer.className = "grid grid-cols-1 gap-4";
-      } else if (stageCount === 2) {
-        stageCardsContainer.className = "grid grid-cols-1 md:grid-cols-2 gap-4";
-      } else if (stageCount === 3) {
-        stageCardsContainer.className = "grid grid-cols-1 md:grid-cols-3 gap-4";
-      } else {
-        stageCardsContainer.className = "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4";
+      // Section 3: REAC-Style "配息與每月現金流階段圖" Renderer (100% Dynamic 1 to 4+ stages)
+      const todayIso = new Date().toISOString().slice(0, 10);
+      const sec3SubEl = document.getElementById("sec3TimelineSubtitle");
+      if (sec3SubEl) {
+        const modeDescStr = (sim.t1.amountWan > 0 && sim.t2.amountWan > 0)
+          ? "原房貸轉貸 + 新增貸款"
+          : (sim.t2.amountWan > 0 ? "原屋融資新增貸款" : "原房貸轉貸");
+        sec3SubEl.textContent = `${modeDescStr} · ${appState.city}${appState.district} · ${todayIso}`;
       }
 
-      const cardThemeMap = {
-        sky:    { box: "bg-sky-50 border-sky-200", title: "text-sky-800", val: "text-sky-950", sep: "border-sky-200/70" },
-        indigo: { box: "bg-indigo-50 border-indigo-300", title: "text-indigo-800", val: "text-indigo-950", sep: "border-indigo-200/70" },
-        amber:  { box: "bg-amber-50 border-amber-200", title: "text-amber-900", val: "text-amber-950", sep: "border-amber-200/70" },
-        teal:   { box: "bg-teal-50 border-teal-200", title: "text-teal-800", val: "text-teal-950", sep: "border-teal-200/70" }
-      };
+      // Top Loan Summary Lines
+      const reacSummaryEl = document.getElementById("reacLoanSummaryLines");
+      if (reacSummaryEl) {
+        const lines = [];
+        if (sim.t1.amountWan > 0) {
+          const t1PostYrs = Math.max(0, sim.t1.years - sim.t1.graceYears);
+          const t1RightText = sim.t1.graceYears > 0
+            ? `寬限 ${sim.t1.graceYears} 年，月付 ${formatNumber(sim.t1GracePay)} 元；其後 ${t1PostYrs} 年，月付 ${formatNumber(sim.t1AmortPay)} 元`
+            : `無寬限期，全期 ${sim.t1.years} 年，本息平均攤還月付 ${formatNumber(sim.t1AmortPay)} 元`;
+          lines.push(`
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-1 md:gap-4 items-baseline">
+              <div class="md:col-span-4 font-extrabold text-[#162a45]">原貸款轉貸 ${formatNumber(sim.t1.amountWan)} 萬元 · ${sim.t1.rate}%</div>
+              <div class="md:col-span-8 text-slate-500 font-medium">${t1RightText}</div>
+            </div>
+          `);
+        }
+        if (sim.t2.amountWan > 0) {
+          const t2PostYrs = Math.max(0, sim.t2.years - sim.t2.graceYears);
+          const t2RightText = sim.t2.graceYears > 0
+            ? `寬限 ${sim.t2.graceYears} 年，月付 ${formatNumber(sim.t2GracePay)} 元；其後 ${t2PostYrs} 年，月付 ${formatNumber(sim.t2AmortPay)} 元`
+            : `無寬限期，全期 ${sim.t2.years} 年，本息平均攤還月付 ${formatNumber(sim.t2AmortPay)} 元`;
+          lines.push(`
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-1 md:gap-4 items-baseline">
+              <div class="md:col-span-4 font-extrabold text-[#162a45]">新增貸款 ${formatNumber(sim.t2.amountWan)} 萬元 · ${sim.t2.rate}%</div>
+              <div class="md:col-span-8 text-slate-500 font-medium">${t2RightText}</div>
+            </div>
+          `);
+        }
+        reacSummaryEl.innerHTML = lines.join("");
+      }
 
       // Sync Section 3 Toggle Buttons & Legend Labels
       const toggleGroup = document.getElementById("sec3SmallVizToggleGroup");
@@ -3272,11 +3344,11 @@ const REAL_PRICE_DB = {
         } else {
           toggleGroup.classList.remove("hidden");
           if (sim.showSmallInViz) {
-            if (incBtn) incBtn.className = "px-3 py-1 rounded-lg text-xs font-extrabold bg-indigo-600 text-white shadow-sm transition";
-            if (excBtn) excBtn.className = "px-3 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition";
+            if (incBtn) incBtn.className = "px-3 py-1 rounded-lg text-xs font-extrabold bg-[#c89d54] text-slate-950 shadow-sm transition";
+            if (excBtn) excBtn.className = "px-3 py-1 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition";
           } else {
-            if (incBtn) incBtn.className = "px-3 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition";
-            if (excBtn) excBtn.className = "px-3 py-1 rounded-lg text-xs font-extrabold bg-slate-800 text-white shadow-sm transition";
+            if (incBtn) incBtn.className = "px-3 py-1 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition";
+            if (excBtn) excBtn.className = "px-3 py-1 rounded-lg text-xs font-extrabold bg-white text-[#162a45] shadow-sm transition";
           }
         }
       }
@@ -3293,10 +3365,10 @@ const REAL_PRICE_DB = {
       }
       if (vizHint) {
         if (!sim.hasSmallReservoirConcept) {
-          vizHint.textContent = "目前未啟用儲蓄小水庫，圖表僅顯示房貸本息與配息";
+          vizHint.textContent = "目前未啟用儲蓄小水庫，階段圖以「配息 − 全部貸款月付 − 費用」呈現";
           vizHint.className = "text-[11px] font-semibold text-slate-500";
         } else if (sim.showSmallInViz) {
-          vizHint.textContent = `💧 已將小水庫月存（${formatNumber(sim.smallReservoirMonthlySaveNtd)}元/月，前${sim.smallBaseYears}年）納入卡片與折線圖`;
+          vizHint.textContent = `💧 已將小水庫月存（${formatNumber(sim.smallReservoirMonthlySaveNtd)} 元/月，前 ${sim.smallBaseYears} 年）納入下方階段圖「每月小水庫儲蓄」列計算`;
           vizHint.className = "text-[11px] font-bold text-indigo-700";
         } else {
           vizHint.textContent = "🏦 目前為純房貸本息檢視模式（未計入小水庫儲蓄金額）";
@@ -3304,42 +3376,192 @@ const REAL_PRICE_DB = {
         }
       }
 
-      stageCardsContainer.innerHTML = sim.cashflowStages.map(st => {
-        const th = cardThemeMap[st.badgeColor] || cardThemeMap.sky;
-        const includeSmallThisStage = sim.showSmallInViz && st.smallSaveNtd > 0;
-        const displayOutflow = includeSmallThisStage ? st.effectiveOutflowNtd : st.totalPayNtd;
-        const displayNet = includeSmallThisStage ? st.effectiveNetNtd : st.netAfterDividendNtd;
+      // Build REAC Stage Matrix Diagram inside #masterTimelineStageCards
+      const stageCardsContainer = document.getElementById("masterTimelineStageCards");
+      const stages = sim.cashflowStages;
+      const numStages = Math.max(1, stages.length);
+      const gridColsCss = `148px repeat(${numStages}, minmax(175px, 1fr))`;
 
-        const netMsg = displayNet <= 0
-          ? `<span class="text-emerald-700">🎉 配息全額覆蓋，每月淨多出 +${formatNumber(Math.abs(displayNet))} 元</span>`
-          : includeSmallThisStage
-            ? `<span class="text-indigo-800">扣除配息後實質月自存：${formatNumber(displayNet)} 元/月</span>`
-            : `<span class="text-rose-700">扣除配息後實質月付：${formatNumber(displayNet)} 元/月</span>`;
+      const formatMonthRange = (st) => {
+        const sM = Math.round(st.startBp * 12) + 1;
+        const eM = Math.round(st.endBp * 12);
+        return `第 ${sM} ～ ${eM} 月`;
+      };
 
+      const renderLoanPill = (state, payNtd) => {
+        if (state === "grace") {
+          return `
+            <div class="rounded-lg bg-[#e9eff5] border border-[#dce5ef] px-3 py-2 text-center shadow-[0_1px_2px_rgba(22,42,69,0.04)]">
+              <div class="text-sm sm:text-base font-extrabold text-[#162a45]">${formatNumber(payNtd)} / 月</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">寬限期 · 只繳利息</div>
+            </div>
+          `;
+        } else if (state === "amort") {
+          return `
+            <div class="rounded-lg bg-[#f6d99a] border border-[#ebc678] px-3 py-2 text-center shadow-[0_1px_2px_rgba(22,42,69,0.05)]">
+              <div class="text-sm sm:text-base font-extrabold text-[#162a45]">${formatNumber(payNtd)} / 月</div>
+              <div class="text-[11px] text-[#7a5b24] font-medium mt-0.5">本息平均攤還</div>
+            </div>
+          `;
+        } else {
+          return `
+            <div class="rounded-lg bg-slate-100 border border-slate-200 px-3 py-2 text-center">
+              <div class="text-sm sm:text-base font-bold text-slate-400">0 / 月</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">已繳清／無此部位</div>
+            </div>
+          `;
+        }
+      };
+
+      // Row 1: Stage Header Pills (第 1~3 年 + 第 1~36 月)
+      const row1Cells = stages.map(st => `
+        <div class="px-2">
+          <div class="rounded-lg bg-[#ece7dc] py-2 px-3 text-center font-extrabold text-sm text-[#162a45] tracking-wide">
+            ${st.periodLabel.replace("～", " ～ ")}
+          </div>
+          <div class="text-[11px] text-slate-500 text-center mt-1">${formatMonthRange(st)}</div>
+        </div>
+      `).join("");
+
+      // Row 2: 原貸款轉貸 Pills
+      const row2Cells = stages.map(st => `
+        <div class="px-4">${renderLoanPill(st.t1State, st.t1PayNtd)}</div>
+      `).join("");
+
+      // Row 3: 經過年數 Spine with Gold Nodes & Curved Upper/Lower Arcs
+      const spineSegments = stages.map((st, idx) => {
+        const isLast = idx === stages.length - 1;
+        const startLabel = Number.isInteger(st.startBp) ? st.startBp : st.startBp.toFixed(1);
+        const endLabel = Number.isInteger(st.endBp) ? st.endBp : st.endBp.toFixed(1);
         return `
-          <div class="rounded-2xl p-4 border ${st.isTransitionStage ? 'border-2 border-indigo-400 shadow-sm' : ''} ${th.box} flex flex-col justify-between space-y-2">
-            <div class="space-y-1">
-              <div class="flex items-center justify-between gap-1">
-                <span class="text-xs font-extrabold ${th.title}">第 ${st.index} 階段｜${st.periodLabel}</span>
-                <span class="text-[11px] font-semibold text-slate-500">共 ${st.durationYears} 年</span>
-              </div>
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="text-xs font-bold text-slate-800">${st.stageTitle}</span>
-                ${st.isTransitionStage ? '<span class="text-[10px] font-extrabold bg-indigo-600 text-white px-1.5 py-0.2 rounded">⚡ 分段轉折</span>' : ''}
-              </div>
-              <div class="text-xl font-extrabold ${th.val}">
-                ${includeSmallThisStage ? `總流出 ${formatNumber(displayOutflow)} 元` : `月繳 ${formatNumber(displayOutflow)} 元`}
-              </div>
-              <div class="text-[11px] text-slate-600">${st.detailNote}</div>
-              ${includeSmallThisStage ? `<div class="text-[11px] font-bold text-indigo-700 bg-white/80 px-2 py-0.5 rounded border border-indigo-200 inline-block">＋ 含小水庫月存 ${formatNumber(st.smallSaveNtd)} 元</div>` : ''}
-            </div>
-            <div class="text-xs font-bold pt-2 border-t ${th.sep} space-y-0.5">
-              <div class="text-[11px] font-medium text-slate-500">預期活化配息：+${formatNumber(sim.monthlyInvestIncome)} 元/月</div>
-              <div>${netMsg}</div>
-            </div>
+          <div class="relative h-20 flex items-center">
+            <!-- Left Milestone Node -->
+            <span class="absolute left-0 -translate-x-1/2 z-10 bg-[#faf9f5] px-1.5 text-base font-extrabold text-[#9c7a3c]">${startLabel}</span>
+            <!-- SVG Spine & Upper/Lower Curved Arcs -->
+            <svg viewBox="0 0 200 80" preserveAspectRatio="none" class="w-full h-full overflow-visible">
+              <!-- Upper Arc connecting toward 原貸款轉貸 -->
+              <path d="M 14 36 Q 100 -4 186 36" fill="none" stroke="#162a45" stroke-width="1.6" stroke-opacity="0.85" />
+              <!-- Center Thick Spine -->
+              <line x1="14" y1="40" x2="186" y2="40" stroke="#162a45" stroke-width="4" stroke-linecap="round" />
+              <!-- Lower Arc connecting toward 新增貸款 -->
+              <path d="M 14 44 Q 100 84 186 44" fill="none" stroke="#162a45" stroke-width="1.6" stroke-opacity="0.85" />
+            </svg>
+            ${isLast ? `<span class="absolute right-0 translate-x-1/2 z-10 bg-[#faf9f5] px-1.5 text-base font-extrabold text-[#9c7a3c]">${endLabel}</span>` : ''}
           </div>
         `;
       }).join("");
+
+      // Row 4: 新增貸款 Pills
+      const row4Cells = stages.map(st => `
+        <div class="px-4">${renderLoanPill(st.t2State, st.t2PayNtd)}</div>
+      `).join("");
+
+      // Row 5: 每月預估配息
+      const row5Cells = stages.map(() => `
+        <div class="text-center text-base font-extrabold text-[#162a45] py-1">${formatNumber(sim.monthlyInvestIncome)}</div>
+      `).join("");
+
+      // Row 6: 全部貸款月付
+      const row6Cells = stages.map(st => `
+        <div class="text-center text-base font-extrabold text-[#162a45] py-1">${formatNumber(st.totalPayNtd)}</div>
+      `).join("");
+
+      // Row 7: 每月費用 or 每月小水庫儲蓄
+      const row7Label = sim.showSmallInViz ? "每月小水庫儲蓄" : "每月費用";
+      const row7Cells = stages.map(st => {
+        const feeVal = sim.showSmallInViz ? st.smallSaveNtd : 0;
+        return `<div class="text-center text-sm font-semibold ${feeVal > 0 ? 'text-indigo-700 font-bold' : 'text-slate-500'} py-1">${formatNumber(feeVal)}</div>`;
+      }).join("");
+
+      // Row 8: 每月淨現金流 (配息 - 貸款 - 費用/小水庫)
+      const row8SubLabel = sim.showSmallInViz ? "配息 - 貸款 - 小水庫" : "配息 - 貸款 - 費用";
+      const row8Cells = stages.map(st => {
+        const extraFee = sim.showSmallInViz ? st.smallSaveNtd : 0;
+        const netCf = Math.round(sim.monthlyInvestIncome - st.totalPayNtd - extraFee);
+        if (netCf >= 0) {
+          const subTxt = sim.showSmallInViz && extraFee > 0 ? "扣除貸款與小水庫後剩餘" : "扣除貸款與費用後剩餘";
+          return `
+            <div class="px-2">
+              <div class="rounded-xl bg-[#e6f2ec] border border-[#cde6d9] py-2.5 px-3 text-center">
+                <div class="text-lg sm:text-xl font-extrabold text-[#1e7b56]">+${formatNumber(netCf)}</div>
+                <div class="text-[11px] text-[#3a7c60] font-medium mt-0.5">${subTxt}</div>
+              </div>
+            </div>
+          `;
+        } else {
+          const subTxt = sim.showSmallInViz && extraFee > 0 ? "每月需為自己存入" : "每月需補足缺口";
+          return `
+            <div class="px-2">
+              <div class="rounded-xl bg-[#f9e5e5] border border-[#f2caca] py-2.5 px-3 text-center">
+                <div class="text-lg sm:text-xl font-extrabold text-[#c04646]">${formatNumber(netCf)}</div>
+                <div class="text-[11px] text-[#b45353] font-medium mt-0.5">${subTxt}</div>
+              </div>
+            </div>
+          `;
+        }
+      }).join("");
+
+      stageCardsContainer.className = "min-w-[680px] space-y-2.5";
+      stageCardsContainer.innerHTML = `
+        <!-- Row 1: 貸款項目 -->
+        <div class="grid items-center gap-2" style="grid-template-columns: ${gridColsCss};">
+          <div class="text-xs font-semibold text-slate-500">貸款項目</div>
+          ${row1Cells}
+        </div>
+
+        <!-- Row 2: 原貸款轉貸 -->
+        <div class="grid items-center gap-2 pt-1" style="grid-template-columns: ${gridColsCss};">
+          <div>
+            <div class="text-sm font-extrabold text-[#162a45]">原貸款轉貸</div>
+            <div class="text-xs text-slate-500">${formatNumber(sim.t1.amountWan)} 萬元</div>
+          </div>
+          ${row2Cells}
+        </div>
+
+        <!-- Row 3: 經過年數 Spine -->
+        <div class="grid items-center gap-2 -my-3" style="grid-template-columns: ${gridColsCss};">
+          <div class="text-xs font-semibold text-slate-500">經過年數</div>
+          <div class="col-span-${numStages} grid px-4" style="grid-column: 2 / -1; grid-template-columns: repeat(${numStages}, minmax(0, 1fr));">
+            ${spineSegments}
+          </div>
+        </div>
+
+        <!-- Row 4: 新增貸款 -->
+        <div class="grid items-center gap-2 pb-2" style="grid-template-columns: ${gridColsCss};">
+          <div>
+            <div class="text-sm font-extrabold text-[#162a45]">新增貸款</div>
+            <div class="text-xs text-slate-500">${formatNumber(sim.t2.amountWan)} 萬元</div>
+          </div>
+          ${row4Cells}
+        </div>
+
+        <!-- Row 5: 每月預估配息 -->
+        <div class="grid items-center gap-2 pt-1 border-t border-slate-200/70" style="grid-template-columns: ${gridColsCss};">
+          <div class="text-sm font-extrabold text-[#162a45]">每月預估配息</div>
+          ${row5Cells}
+        </div>
+
+        <!-- Row 6: 全部貸款月付 -->
+        <div class="grid items-center gap-2" style="grid-template-columns: ${gridColsCss};">
+          <div class="text-sm font-extrabold text-[#162a45]">全部貸款月付</div>
+          ${row6Cells}
+        </div>
+
+        <!-- Row 7: 每月費用 / 小水庫儲蓄 -->
+        <div class="grid items-center gap-2 pb-1" style="grid-template-columns: ${gridColsCss};">
+          <div class="text-xs font-semibold ${sim.showSmallInViz ? 'text-indigo-700' : 'text-slate-500'}">${row7Label}</div>
+          ${row7Cells}
+        </div>
+
+        <!-- Row 8: 每月淨現金流 -->
+        <div class="grid items-center gap-2 pt-1" style="grid-template-columns: ${gridColsCss};">
+          <div>
+            <div class="text-sm font-extrabold text-[#162a45]">每月淨現金流</div>
+            <div class="text-[11px] text-slate-500">${row8SubLabel}</div>
+          </div>
+          ${row8Cells}
+        </div>
+      `;
 
       // =========================================================================
       // DYNAMIC STEP 2 RENDERING BASED ON MODULE 5 CONDITION (hasSmallReservoirConcept)
@@ -3933,22 +4155,262 @@ const REAL_PRICE_DB = {
 - 退場選項 1（硬著頭皮繳寬限期到後的高額貸款）：每月硬扛 ${postGraceLoanPayWanStr} 萬本息（扣配息後每月倒貼 ${postGraceShortfallWanStr} 萬），或被迫變賣投資本金還債。
 - 退場選項 2（賣掉房子清償負債）：於寬限期屆滿時賣出房屋償還 ${formatNumber(sim.targetPayoffLoanWan)} 萬貸款，雖可取回售屋餘款 ${formatNumber(sim.netSaleProceedsAfterLoanPayoffWan)} 萬與初始本金 ${formatNumber(sim.bigReservoirPrincipalWan)} 萬，但喪失居住權且比大小水庫方案少累積 ${formatNumber(sim.smallReservoirFinalValueWan)} 萬複利資產。`;
 
-      const slidePromptText = `@簡報助手 請幫我根據以下由 @房產活化大師 審查精算完成的規劃結果，製作一份專業、具顧問說服力的可編輯 PPTX 簡報：
+      // =========================================================================
+      // CLIENT-ADAPTIVE HIGH-SPEC SLIDE PROMPT ENGINE (@簡報助手 & Canva/Gamma 通用)
+      // =========================================================================
+      function resolveSlideTheme() {
+        const themes = {
+          aqua_gold: {
+            id: "aqua_gold",
+            badge: "🌊 清透活水 × 晨曦暖金（穩健減壓・毛玻璃風）",
+            name: "清透活水 × 晨曦暖金 × 毛玻璃（Glassmorphism）",
+            palette: "主背景珍珠白/極淺銀灰（#F8FAFC）、主標題深碳灰（#1E293B）、活水澄藍（#0284C7）、豐盛暖金橘（#EA580C）、減壓薄荷綠（#10B981）、原始壓力警示紅（#DC2626）",
+            bgPrompt: "minimalist pearl-white and soft silver-gray background, warm morning sunlight glow from top-right corner, translucent crystal water ripples and floating water droplets, glassmorphism aesthetic, clean negative space for text overlay, no text, no numbers, no watermark",
+            metaphorTone: "輕盈、安心、化死資產為源源不絕活水（磚塊化噴泉、紅綠減壓天平、透明水晶水滴階梯）"
+          },
+          champagne_green: {
+            id: "champagne_green",
+            badge: "🌿 溫潤米白 × 香檳金 × 墨綠（退休終身俸風格）",
+            name: "溫潤米白 × 香檳金 × 沉穩墨綠（私人財富傳承風）",
+            palette: "主背景溫潤象牙白（#FAF8F5）、主標題沉穩深松綠（#064E3B）、榮耀香檳金（#C89D54）、柔和暖灰（#57534E）、正向現金流翡翠綠（#059669）、風險警示暗紅（#B91C1C）",
+            bgPrompt: "warm ivory and champagne silk minimalist background, serene morning golden light over calm glass-like water, subtle botanical gold shimmer, luxury wealth management presentation style, wide clean negative space, no text, no numbers, no watermark",
+            metaphorTone: "從容、優雅、長青終身俸（靜謐晨光湖泊、精緻香檳金時光羅盤、溫潤金色護城河）"
+          },
+          private_bank_navy: {
+            id: "private_bank_navy",
+            badge: "🏛️ 私人銀行深海軍藍 × 流金（企業主・高效率槓桿）",
+            name: "私人銀行深海軍藍 × 流金 × 科技青（高階商務戰略風）",
+            palette: "封面與章節頁深海軍藍（#0F172A）、內頁高對比霧銀白（#F8FAFC）、數據強調流金色（#D97706）、資產引擎翡翠青（#0D9488）、風險警示珊瑚紅（#E11D48）",
+            bgPrompt: "private banking executive presentation background, deep navy blue and brushed silver minimalist geometry with subtle flowing liquid gold light trails, high contrast clean negative space, modern fintech wealth aesthetic, no text, no numbers, no watermark",
+            metaphorTone: "精準、高效、資本護城河（透明3D資金分流管線、精密資本引擎、強勁藍金水柱頂住負債重錘）"
+          }
+        };
 
-【簡報主題】：${clientTitle}${appState.city}${appState.district} ${appState.areaPing}坪房產活化・大小水庫現金流減壓與完美退場規劃報告
-【核心規劃數據與各頁大綱】：
-- 第 1 頁（封面）：${appState.city}${appState.district}房產活化專案｜從「每月繳給銀行 ${origPayWanStr} 萬」到「月存 ${selfSaveWanStr} 萬、釋放 ${releasedWanStr} 萬現金流並創造 ${formatNumber(sim.theater2CombinedBigReservoirWan)} 萬資產」
-- 第 2 頁（實價登錄鑑價與現況痛點）：地址「${appState.address}」，近三年實價登錄均價 ${sim.priceStats.avg} 萬/坪，房屋總估值 ${formatNumber(sim.valuationWan)} 萬元。目前貸款餘額 ${formatNumber(sim.origBalanceWan)} 萬、月繳 ${origPayWanStr} 萬元，高達 ${formatNumber(sim.lockedEquityWan)} 萬（${sim.lockedRatioPct.toFixed(1)}%）房產淨值遭凍結。
-- 第 3 頁（@房產活化大師 大小水庫雙引擎架構）：總貸款 ${formatNumber(sim.totalNewLoanWan)} 萬（轉貸 ${formatNumber(sim.t1.amountWan)} 萬 ＋ 增貸活化 ${formatNumber(sim.t2.amountWan)} 萬，寬限期 ${sim.exitHorizonYears} 年）。
-  * 大水庫（${formatNumber(sim.bigReservoirPrincipalWan)} 萬 @ ${appState.targetYieldPct}%）：每月產生純被動現金流 +${bigIncomeWanStr} 萬元（+${formatNumber(sim.bigReservoirMonthlyIncomeNtd)} 元）。
-  * 小水庫（每存1萬、${sim.exitHorizonYears}年複利滾出 ${sim.smallMult}萬）：回推償還 ${formatNumber(sim.targetPayoffLoanWan)} 萬總負債，每月需存 ${smallSaveWanStr} 萬元（${formatNumber(sim.smallReservoirMonthlySaveNtd)} 元）。
-- 第 4 頁（規劃前 vs 規劃後現金流對決）：
-  * 規劃前：每月硬繳 ${origPayWanStr} 萬元給銀行。
-  * 規劃後：大水庫配息 (+${bigIncomeWanStr}萬) － 房貸月息 (${loanIntWanStr}萬) － 小水庫儲蓄 (${smallSaveWanStr}萬) ＝ 每月只需為自己存下 ${selfSaveWanStr} 萬元！有紀律地釋放每個月約 ${releasedWanStr} 萬元自由現金流！
-- 第 5 頁（${sim.exitHorizonYears} 年後完美退場機制・劇場 1 無債人生）：小水庫滾出 ${formatNumber(sim.smallReservoirFinalValueWan)} 萬一次還清 ${formatNumber(sim.targetPayoffLoanWan)} 萬房貸，恢復零負債人生，並保留 ${formatNumber(sim.bigReservoirPrincipalWan)} 萬大水庫（月領 ${bigIncomeWanStr} 萬）與無債房產。
-- 第 6 頁（${sim.exitHorizonYears} 年後完美退場機制・劇場 2 資產最大化）：小水庫 ${formatNumber(sim.smallReservoirFinalValueWan)} 萬加碼併入大水庫，總資產躍升為 ${formatNumber(sim.theater2CombinedBigReservoirWan)} 萬元（月配息高達 ${(sim.theater2BoostedMonthlyIncomeNtd/10000).toFixed(1)} 萬/月），完全覆蓋後 ${sim.remainingTenorAfterExit} 年本息均攤（${(sim.theater2PostGraceLoanPayNtd/10000).toFixed(1)} 萬/月），30年後擁無債房產＋${formatNumber(sim.theater2CombinedBigReservoirWan)} 萬現金流資產。
-- 第 7 頁（${sim.exitHorizonYears} 年後完美退場機制・劇場 3 賣屋獲利出場）：賣出房屋（預估市值 ${formatNumber(sim.projected20YrPropertyValueWan)} 萬）清償房貸後拿回 ${formatNumber(sim.netSaleProceedsAfterLoanPayoffWan)} 萬現金，外加完整保留大水庫 ${formatNumber(sim.bigReservoirPrincipalWan)} 萬＋小水庫 ${formatNumber(sim.smallReservoirFinalValueWan)} 萬，總計握有 ${formatNumber(sim.theater3TotalLiquidWealthWan)} 萬元資產。
-- 第 8 頁（升息壓力測試與執行檢核）：升息 1~2 碼之安全邊際與專戶專管行動步驟。`;
+        if (appState.slideThemeOverride && appState.slideThemeOverride !== "auto" && themes[appState.slideThemeOverride]) {
+          return themes[appState.slideThemeOverride];
+        }
+        // Auto-detect based on client persona / age / job / goal (條件四)
+        const profileStr = useClient
+          ? `${appState.personas.join(" ")} ${appState.clientAgeJob || ""} ${appState.clientGoal || ""} ${appState.clientNotes || ""}`
+          : "";
+        if (/(退休|養老|傳承|公教|銀髮|5[5-9]歲|6\d歲)/.test(profileStr)) {
+          return themes.champagne_green;
+        }
+        if (/(企業主|自營商|老闆|積極|成長|槓桿|營運|總監)/.test(profileStr)) {
+          return themes.private_bank_navy;
+        }
+        return themes.aqua_gold;
+      }
+
+      const activeTheme = resolveSlideTheme();
+      const themeBadgeEl = document.getElementById("slideThemeDetectedBadge");
+      if (themeBadgeEl) themeBadgeEl.textContent = activeTheme.badge;
+
+      // Sync slide tab button active visuals
+      const tabAsstBtn = document.getElementById("slideTabAssistantBtn");
+      const tabUnivBtn = document.getElementById("slideTabUniversalBtn");
+      const tabGuideBox = document.getElementById("slideTabGuideBox");
+      const isUniversalMode = appState.slidePromptMode === "universal";
+
+      if (tabAsstBtn && tabUnivBtn) {
+        if (!isUniversalMode) {
+          tabAsstBtn.className = "px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-indigo-600 text-white shadow-sm transition";
+          tabUnivBtn.className = "px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition";
+        } else {
+          tabAsstBtn.className = "px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition";
+          tabUnivBtn.className = "px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-teal-600 text-white shadow-sm transition";
+        }
+      }
+      if (tabGuideBox) {
+        tabGuideBox.innerHTML = !isUniversalMode
+          ? `<strong>💡 使用方式（@簡報助手模式）：</strong>點擊「一鍵複製目前分頁指令」後直接貼回對話框送出，<code>@簡報助手</code> 將依下方 5 大視覺規範為您編譯 <strong>100% 原生可編輯 <code>.pptx</code></strong>（含去字背景插圖、清晰表格與超大號 KPI 數字），下載後可直接匯入 PowerPoint 或 Canva 自由微調！`
+          : `<strong>🎨 使用方式（Canva / Gamma / NotebookLM 跨平台通用模式）：</strong>本指令已移除內部技能呼叫詞並附上完整 HEX 色票、Markdown 表格與每頁獨立的英文去字生圖 Prompt，可直接整段貼入 <strong>Gamma、Canva AI、NotebookLM 或 Genspark</strong> 生成高質感簡報！`;
+      }
+
+      // Build REAC Stage Table rows for the prompt
+      const stageTableMd = sim.cashflowStages.map(st => {
+        const feeVal = sim.showSmallInViz ? st.smallSaveNtd : 0;
+        const netVal = Math.round(sim.monthlyInvestIncome - st.totalPayNtd - feeVal);
+        const netSignStr = netVal >= 0 ? `+${formatNumber(netVal)}` : `${formatNumber(netVal)}`;
+        return `| 第${st.index}階段 (${st.periodLabel}) | ${st.stageTitle} | ${formatNumber(st.t1PayNtd)} 元 | ${formatNumber(st.t2PayNtd)} 元 | ${formatNumber(st.totalPayNtd)} 元 | +${formatNumber(sim.monthlyInvestIncome)} 元 | ${formatNumber(feeVal)} 元 | ${netSignStr} 元 |`;
+      }).join("\n");
+
+      const annualDividendWan = ((sim.bigReservoirMonthlyIncomeNtd * 12) / 10000).toFixed(1);
+      const monthlyReductionNtd = Math.round(sim.releasedMonthlyCashflowNtd);
+      const regionShort = `${appState.district}`;
+      const clientContextLine = useClient
+        ? `客戶稱呼與背景：${appState.clientName || "貴賓客戶"}（${appState.clientAgeJob || "未指定"}｜性格標籤：${appState.personas.join("、") || "穩健型"}｜核心目標：${appState.clientGoal || "資產活化"}）`
+        : `客戶背景：未指定（請採客觀專業、高信任感之財富管理顧問語氣）`;
+
+      const headerIntro = !isUniversalMode
+        ? `@簡報助手 請根據以下由 @房產活化大師 精算完成的完整數據與視覺藍圖，為我製作一份 **100% 繁體中文、原生可編輯的 16:9 旗艦級 PPTX 簡報**（下載後可直接匯入 PowerPoint 與 Canva 編輯修改所有文字、表格與數字）。`
+        : `# 旗艦房產活化顧問簡報生成腳本（適用 Canva AI / Gamma / NotebookLM / 跨平台 AI 簡報工具）\n請根據以下完整財務精算數據與視覺設計規範，生成一份 **16:9 繁體中文高說服力財富管理簡報**：`;
+
+      const globalDesignRules = `
+【一、全局視覺風格與五大核心設計規範（請嚴格遵守，並可依客戶狀態彈性微調張力）】
+- **專案標題**：啟動${regionShort}房產的財務時光機｜${clientTitle}${appState.city}${appState.district} ${appState.areaPing} 坪房產活化規劃書
+- **${clientContextLine}**
+- **情境視覺主題（動態配對）**：${activeTheme.name}
+- **核心色票（HEX）**：${activeTheme.palette}
+- **視覺隱喻氛圍**：${activeTheme.metaphorTone}
+- **五大必備呈現特點**：
+  1. **資訊清楚的原生表格**：所有財務對照表、多階段現金流表、稅務防護矩陣皆使用原生可編輯表格，右側差異欄以圓角膠囊色塊強調重點。
+  2. **可視化生動圖片展示流程**：每頁關鍵概念皆搭配 3D 質感視覺隱喻插圖（如磚塊化噴泉、玻璃分流管、減壓天平、水滴複利階梯、水柱頂重錘、水晶防護罩），**所有底圖必須維持大面積乾淨留白（Negative Space）、嚴禁在圖片中生成文字或亂碼**，文字與數字一律以原生可編輯圖層疊加。
+  3. **符合情境感覺的背景**：統一背景生圖基調 Prompt：\`${activeTheme.bgPrompt}\`。
+  4. **講到金額要有清晰的數字**：每一頁的核心金額（如每月配息、減壓金額、期滿總資產）皆採用 **40–54pt 超大號粗體 Hero KPI** 搭配高對比色呈現，讓現場簡報一目了然。
+  5. **規劃前後對比圖表**：明確對照活化前後的月付負擔、現金流結構與未來選擇權，讓客戶一眼看懂改變。`;
+
+      let slidesOutlineBody = "";
+
+      if (sim.hasSmallReservoirConcept) {
+        slidesOutlineBody = `
+【二、完整 17 頁旗艦簡報逐頁腳本（大小水庫雙引擎 ＋ REAC 階段圖 ＋ 三大完美退場 ＋ 三大稅務防護）】
+
+### P1｜封面頁：啟動${regionShort}房產的財務時光機
+- **主標題**：啟動${regionShort}房產的財務時光機
+- **副標題**：打造專屬大小水庫，為未來 ${sim.exitHorizonYears} 年鎖定輕易豐盛的現金流。（標的：${appState.address || (appState.city + appState.district)}・${appState.areaPing}坪・實價參考估值 ${formatNumber(sim.valuationWan)} 萬元）
+- **視覺與背景指令**：極簡大留白封面，右上角晨曦暖金光暈與柔和流動光影（Negative Space 70%）。
+
+### P2｜痛點轉念頁：房子不該是卡死資金的磚塊，而是一台自動抽水機
+- **左側（過去痛點）**：灰色厚重石磚視覺隱喻。「過去，每月死繳 **${origPayWanStr} 萬（${formatNumber(sim.origMonthlyPay)} 元）** 房貸，高達 **${formatNumber(sim.lockedEquityWan)} 萬（${sim.lockedRatioPct.toFixed(1)}%）** 資產淨值被固化在不動產中。」
+- **右側（活化轉念）**：透明水流箭頭指向發光噴泉。「現在，這 **${formatNumber(sim.totalNewLoanWan)} 萬** 不是負債，而是向銀行借來的財務時光機，將死水化為源源不絕的活水。」
+- **生圖 Prompt**：\`3D editorial illustration, heavy grey concrete brick on left transforming via a glowing crystal water arrow into a luminous golden-blue water fountain on right, minimalist light background, no text\`
+
+### P3｜資金流向全解析：啟動您的自動抽水機（分流圖）
+- **視覺呈現**：3D 透明玻璃球（總貸款 **${formatNumber(sim.totalNewLoanWan)} 萬**｜轉貸 ${sim.t1.rate}%／增貸 ${sim.t2.rate}%）透過 Y 型透明玻璃管道分流：
+  - 左管道流入深色圓孔：**代償舊房貸 ${formatNumber(sim.origBalanceWan)} 萬元**（填平原有高月付黑洞）
+  - 右管道流入發光玻璃水杯：**大水庫本金 ${formatNumber(sim.bigReservoirPrincipalWan)} 萬元**（啟動 ${appState.targetYieldPct.toFixed(1)}% 被動收益引擎）
+- **生圖 Prompt**：\`3D minimalist glass sphere splitting through Y-shaped transparent glass pipes into a dark hole on the left and a glowing golden-water glass reservoir cylinder on the right, clean bright studio light, no text\`
+
+### P4｜活化前後的財務壓力與資源對照表（核心表格頁）
+- **原生 4 欄對照表格（右欄採暖橘／金邊膠囊強調差異）**：
+| 財務項目 | 活化前（原房貸狀態） | 活化後（大小水庫架構） | 財務優化差異 |
+| :--- | :---: | :---: | :--- |
+| 貸款總餘額 | ${formatNumber(sim.origBalanceWan)} 萬 | **${formatNumber(sim.totalNewLoanWan)} 萬**（增貸套出 ${formatNumber(sim.bigReservoirPrincipalWan)} 萬） | 成功釋放 ${formatNumber(sim.bigReservoirPrincipalWan)} 萬流動資金 |
+| 大水庫本金 | 0 元 | **${formatNumber(sim.bigReservoirPrincipalWan)} 萬**（目標 ${appState.targetYieldPct.toFixed(1)}% 現金流） | 建構 ${appState.targetYieldPct.toFixed(1)}% 被動收入引擎 |
+| 每月房貸支出 | 約 ${formatNumber(sim.origMonthlyPay)} 元（本息攤還） | **${formatNumber(sim.graceMonthlyInterestNtd)} 元**（首期寬限繳息） | 轉貸重組年限與寬限期 |
+| 大水庫月收 | 0 元 | **+${formatNumber(sim.bigReservoirMonthlyIncomeNtd)} 元** | 新增實質被動收入 |
+| 小水庫月存 | 0 元 | **-${formatNumber(sim.smallReservoirMonthlySaveNtd)} 元** | 目標 ${sim.smallBaseYears} 年複利效果 ${formatNumber(sim.smallReservoirFinalValueWan)} 萬 |
+| **每月實質淨流出** | **-${formatNumber(sim.origMonthlyPay)} 元** | **${sim.postPlanNetBalanceNtd < 0 ? '-' + formatNumber(sim.clientMonthlySelfSaveNtd) : '+' + formatNumber(sim.clientMonthlySurplusNtd)} 元** | **每月實際負擔大幅釋放 ${formatNumber(monthlyReductionNtd)} 元！** |
+
+### P5｜配息與每月現金流階段圖（REAC 兩段式轉折時間軸專頁）
+- **標題與摘要**：原貸款轉貸 ${formatNumber(sim.t1.amountWan)} 萬（${sim.t1.rate}%・${sim.t1.years}年・寬限${sim.t1.graceYears}年）＋ 新增貸款 ${formatNumber(sim.t2.amountWan)} 萬（${sim.t2.rate}%・${sim.t2.years}年・寬限${sim.t2.graceYears}年）
+- **多階段現金流對照表（視覺上請以深藍金邊標題＋等寬弧線時間軸呈現，冷灰代表寬限繳息、暖金代表本息均攤、綠底代表正現金流、粉紅底代表自存／缺口）**：
+| 階段與年期 | 階段狀態 | 轉貸月付 | 增貸月付 | 全部貸款月付 | 每月預估配息 | 每月小水庫儲蓄 | 每月淨現金流 |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+${stageTableMd}
+
+### P6｜大水庫與小水庫的活水循環機制與現金流圖解（流程圖）
+- **原生箭頭流程圖**：
+  - 頂部：**${formatNumber(sim.totalNewLoanWan)} 萬銀行貸款（資金來源）** ➔ **資產活化**
+  - 左圓（活水藍）：**大水庫 ${formatNumber(sim.bigReservoirPrincipalWan)} 萬本金（${appState.targetYieldPct.toFixed(1)}% 收益工具）** ➔ 每月產生 **+${formatNumber(sim.bigReservoirMonthlyIncomeNtd)} 元** ➔ 扣除房貸月息 **${formatNumber(sim.graceMonthlyInterestNtd)} 元** ➔ 剩餘現金流 **+${formatNumber(Math.max(0, sim.bigReservoirMonthlyIncomeNtd - sim.graceMonthlyInterestNtd))} 元** 直接灌入小水庫！
+  - 右圓（暖金橘）：**小水庫償債累積基金（目標 ${sim.smallBaseYears} 年 ${formatNumber(sim.smallReservoirFinalValueWan)} 萬）** ➔ 每月需累積 **${formatNumber(sim.smallReservoirMonthlySaveNtd)} 元** ➔ 扣除大水庫剩餘現金流後，**每月實際僅需為自己補貼存入 ${formatNumber(sim.clientMonthlySelfSaveNtd)} 元**（比原房貸大幅減壓 **${formatNumber(monthlyReductionNtd)} 元**）！
+
+### P7｜大水庫：您的專屬現金流印鈔機（Hero KPI 特寫頁）
+- **左側視覺**：3D 透明玻璃杯盛滿發光黃金液體並向外傾瀉形成發光箭頭。
+- **右側文字**：**${formatNumber(sim.bigReservoirPrincipalWan)} 萬**本金投入 **${appState.targetYieldPct.toFixed(1)}%** 年化收益標的，每月穩定產出：
+- **超大號 Hero 數字（54pt 暖橘粗體）**：**+ ${formatNumber(sim.bigReservoirMonthlyIncomeNtd)} 元 / 月**（每年創造約 ${annualDividendWan} 萬元被動現金流）
+- **生圖 Prompt**：\`3D glass beaker filled with glowing liquid gold overflowing into a luminous golden downward arrow on the left half, clean white minimalist right half for big text, studio lighting, no text\`
+
+### P8｜實質財務減壓：每月負擔大幅下降（規劃前後天平對比頁）
+- **視覺呈現**：中央透明水晶天平左右對比：
+  - 左盤沉重深紅大砝碼：**活化前原房貸月繳 -${formatNumber(sim.origMonthlyPay)} 元**
+  - 右盤輕盈薄荷綠小砝碼：**活化後實質為自己存下 -${formatNumber(sim.clientMonthlySelfSaveNtd)} 元**（銀行月息 ${formatNumber(sim.graceMonthlyInterestNtd)} － 大水庫月收 ${formatNumber(sim.bigReservoirMonthlyIncomeNtd)} ＋ 小水庫月存 ${formatNumber(sim.smallReservoirMonthlySaveNtd)}）
+  - 中央發光暖橘氣泡標示：**每月實質減壓 ${formatNumber(monthlyReductionNtd)} 元！**
+- **生圖 Prompt**：\`3D minimalist crystal balance scale, heavy red matte metal weight on left pan tilting down, tiny glowing mint-green translucent weight on right pan lifted up, clean bright studio background, no text\`
+
+### P9｜小水庫：孕育 ${sim.exitHorizonYears} 年後的千萬防護罩（複利階梯水滴圖）
+- **核心說明**：依「每個月存 ${sim.smallBaseMonthly} 萬，存 ${sim.smallBaseYears} 年複利效果 ${formatNumber(sim.smallCompoundEffectWan)} 萬」規律，每月紀律提撥 **${formatNumber(sim.smallReservoirMonthlySaveNtd)} 元** 鎖進小水庫，期滿即可無痛養大至現金儲備：
+- **超大號 Hero 數字（48pt）**：**${formatNumber(sim.smallReservoirFinalValueWan)} 萬元**
+- **生圖 Prompt**：\`6 ascending translucent crystal glass steps from left to right, glowing clear water droplets growing progressively larger on each step into a giant luminous crystal water sphere on the top right cube, airy pearlescent background, no text\`
+
+### P10｜預見 ${sim.exitHorizonYears} 年後的從容與絕對選擇權（轉折點對決頁）
+- **頂部進度條**：發光金色時間軸標記 **Year ${sim.exitHorizonYears}**。
+- **左卡（銀灰金屬質感）**：**挑戰：寬限期結束** — ${formatNumber(sim.targetPayoffLoanWan)} 萬房貸轉為本息攤還，月付金跳升至 **${formatNumber(sim.theater2PostGraceLoanPayNtd)} 元 / 月**。
+- **右卡（香檳金質感）**：**底氣：您手握的龐大資源** — ${formatNumber(sim.smallReservoirFinalValueWan)} 萬（小水庫現金）＋ ${formatNumber(sim.bigReservoirPrincipalWan)} 萬（大水庫本金）＝ **合計 ${formatNumber(sim.theater2CombinedBigReservoirWan)} 萬元**！
+- **底部深藍金句框（NLP 情緒錨定）**：「一般人面對高額房貸會焦慮，但您坐在沙發上泡著茶，因為這 **${formatNumber(sim.theater2CombinedBigReservoirWan)} 萬** 賦予了您絕對的選擇權。」
+
+### P11｜劇本 A：霸氣還清，無債一身輕（三欄毛玻璃卡）
+- **作法卡**（橡皮擦擦除房屋鎖鏈圖示）：小水庫 **${formatNumber(sim.smallReservoirFinalValueWan)} 萬** 退場一次結清 **${formatNumber(sim.targetPayoffLoanWan)} 萬** 銀行房貸。
+- **結果卡**（發光白色房屋圖示）：立刻擁有一間零貸款的無債房產（預估市值約 ${formatNumber(sim.projected20YrPropertyValueWan)} 萬）。
+- **紅利卡**（金色錢袋圖示）：完整保留大水庫 **${formatNumber(sim.bigReservoirPrincipalWan)} 萬**，每月持續產出 **+${formatNumber(sim.bigReservoirMonthlyIncomeNtd)} 元** 退休零用錢！
+
+### P12｜劇本 B：啟動資本護城河，讓超級管家幫您養房（水球融合圖）
+- **核心邏輯**：小水庫 **${formatNumber(sim.smallReservoirFinalValueWan)} 萬** 不急著還銀行，直接加碼併入大水庫，總本金擴大至 **${formatNumber(sim.theater2CombinedBigReservoirWan)} 萬元**！
+- **視覺對決**：兩顆水球融合噴出強勁藍色水柱（被動收入躍升至 **+${formatNumber(sim.theater2BoostedMonthlyIncomeNtd)} 元/月**），穩穩頂住右側下墜的黑色房貸重錘（後 ${sim.remainingTenorAfterExit} 年本息月付 **${formatNumber(sim.theater2PostGraceLoanPayNtd)} 元/月**），每月淨現金流 **${sim.theater2MonthlyNetSurplusNtd >= 0 ? '+' : ''}${formatNumber(sim.theater2MonthlyNetSurplusNtd)} 元**！
+- **底部結語**：${sim.maxLoanYears} 年後，無貸款房產與 **${formatNumber(sim.theater2CombinedBigReservoirWan)} 萬** 現金資產皆為您所有！
+- **生圖 Prompt**：\`3D editorial illustration, two crystal water spheres merging at bottom into a powerful glowing blue vertical water pillar pushing upward against a heavy dark iron weight hanging from a chain on the upper right, bright clean background, no text\`
+
+### P13｜劇本 C：獲利了結，帶著百萬現金流華麗轉身
+- **視覺呈現**：發光極簡線條房屋＋藍金交織無限符號（∞）水流＋底部寬幅毛玻璃資訊卡。
+- **核心數字**：出售${regionShort}房產（預估 ${sim.exitHorizonYears} 年後市值約 **${formatNumber(sim.projected20YrPropertyValueWan)} 萬**），以買方資金結清 **${formatNumber(sim.targetPayoffLoanWan)} 萬** 房貸，淨拿售屋增值餘款 **+${formatNumber(sim.netSaleProceedsAfterLoanPayoffWan)} 萬**；同時完整保留大小水庫共 **${formatNumber(sim.theater2CombinedBigReservoirWan)} 萬** 本金不動用（手握總可支配資產高達 **${formatNumber(sim.theater3TotalLiquidWealthWan)} 萬元**），每月坐擁 **+${formatNumber(sim.theater2BoostedMonthlyIncomeNtd)} 元** 終身俸！
+
+### P14｜章節過場頁：守護辛勞果實，預先佈下三大稅務防護網
+- **核心文案**：財富賺得到，更要留得住。這套高效率的資產活化策略，我們已為您預先上鎖了所得稅、贈與稅與遺產稅的完整防護機制。
+- **生圖 Prompt**：\`3D minimalist translucent blue crystal protective dome covering a sparkling faceted diamond on a clean white pearlescent floor, soft diffused lighting, no text\`
+
+### P15｜全方位稅務風險管控矩陣表（毛玻璃圓角矩陣）
+| 稅目 | 觸發條件 | 防護策略（搭配綠色勾選圖示） |
+| :--- | :--- | :--- |
+| **所得稅** | 大水庫每年約 **${annualDividendWan} 萬** 現金流 | 善用海外所得（KY股／海外債／境外配息工具），搭配個人基本所得額 **750 萬免稅額**，打造高度稅務友善現金流。 |
+| **贈與稅** | 未來資產分年移轉子女 | 每年現金流與分年規劃可妥善運用每人每年 **244 萬贈與免稅額**，提前無痛移轉。 |
+| **遺產稅** | 身故資產傳承清算 | 善用 **${formatNumber(sim.totalNewLoanWan)} 萬** 合法房貸作為遺產總額之「負債扣除額」，有效壓低應稅遺產淨額。 |
+
+### P16｜上鎖的傳承：讓資產完整免稅移轉（左右對比卡）
+- **左卡（灰底紅光銀行圖示）**：銀行存款／一般金融資產 — 具有遺產稅計入與繼承清算凍結風險。
+- **右卡（暖金底金鎖卷軸圖示）**：指定受益人保單・免稅護城河 — 結合小水庫載體規劃，合法且完整地將資產預留稅源、精準留給最愛的人。
+
+### P17｜核心價值總結 ＆ 行動呼籲頁
+- **視覺呈現**：中央精緻香檳金指南針羅盤（把死資產變活水，把財務壓力變人生選擇權）＋底部三張毛玻璃卡：
+  1. **現在減壓**：每月實質負擔降至 **${formatNumber(sim.clientMonthlySelfSaveNtd)} 元**（釋放 **+${formatNumber(monthlyReductionNtd)} 元/月**）
+  2. **未來自由**：${sim.exitHorizonYears} 年後手握三條退場選擇，進可攻退可守
+  3. **終極防護**：三大稅務防護網就位，資產無損傳承
+- **行動呼籲（CTA）**：「準備好啟動您的專屬財務時光機了嗎？下一步，我們將針對大水庫的配息標的與小水庫的載體細節進行專屬配置。」`;
+      } else {
+        // Non-small-reservoir mode (11-slide dynamic risk & cashflow deck)
+        slidesOutlineBody = `
+【二、精實 11 頁顧問簡報逐頁腳本（無儲蓄小水庫模式：寬限期高額現金流 vs. 期滿斷崖風險評估）】
+*（因客戶目前條件五未啟用儲蓄小水庫，簡報自動切換為「短期高額現金流剖析 ＋ 期滿斷崖風險警示 ＋ 僅剩兩大退場選項 ＋ 升級大小水庫建議」架構）*
+
+### P1｜封面頁：${regionShort}房產活化與現金流風險評估報告
+- **副標題**：${appState.address || (appState.city + appState.district)}（${appState.areaPing}坪・估值 ${formatNumber(sim.valuationWan)} 萬元）｜單純領息模式之效益與寬限期滿風險健檢
+
+### P2｜現況痛點轉念：釋放 ${formatNumber(sim.lockedEquityWan)} 萬沉睡房產淨值
+- **對比**：原貸款餘額 ${formatNumber(sim.origBalanceWan)} 萬（月付 ${formatNumber(sim.origMonthlyPay)} 元）➔ 轉增貸總額 ${formatNumber(sim.totalNewLoanWan)} 萬，活化釋放 **${formatNumber(sim.bigReservoirPrincipalWan)} 萬元** 本金。
+
+### P3｜資金流向分流圖（3D 玻璃管）
+- 總貸款 **${formatNumber(sim.totalNewLoanWan)} 萬** ➔ 左流清償原貸 **${formatNumber(sim.origBalanceWan)} 萬**、右流投入 **${formatNumber(sim.bigReservoirPrincipalWan)} 萬**（目標 ${appState.targetYieldPct.toFixed(1)}% 配息）。
+
+### P4｜配息與每月現金流階段圖（REAC 兩段式轉折時間軸專頁）
+| 階段與年期 | 階段狀態 | 轉貸月付 | 增貸月付 | 全部貸款月付 | 每月預估配息 | 每月費用 | 每月淨現金流 |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+${stageTableMd}
+
+### P5｜階段一優勢：寬限期內每月淨領高額正現金流（Hero KPI 特寫）
+- 大水庫月配息 **+${formatNumber(sim.bigReservoirMonthlyIncomeNtd)} 元** － 寬限期月息 **${formatNumber(sim.graceMonthlyInterestNtd)} 元** ＝ **每月自由支配 +${formatNumber(pureGraceNetCashflowNtd)} 元**（較原月繳 -${formatNumber(sim.origMonthlyPay)} 元來回改善 **+${formatNumber(sim.totalMonthlyNetBoostGrace)} 元/月**）。
+
+### P6｜⚠️ 階段二風險警示：寬限期滿後的本息斷崖（前後天平／階梯對比圖）
+- 第 ${sim.exitHorizonYears + 1} 年起，${formatNumber(sim.targetPayoffLoanWan)} 萬本金壓縮於後 ${sim.remainingTenorAfterExit} 年攤還，月繳瞬間暴增至 **${formatNumber(postGraceLoanPayNtd)} 元 / 月**！扣除配息後，**每月仍須自行倒貼 -${formatNumber(postGraceShortfallNtd)} 元**！
+
+### P7｜退場選項 1（無小水庫）：硬著頭皮繳納高額本息
+- 後 ${sim.remainingTenorAfterExit} 年每月硬貼 **${formatNumber(postGraceShortfallNtd)} 元**，累計需自掏腰包約 **${formatNumber(Math.round((postGraceShortfallNtd * 12 * sim.remainingTenorAfterExit) / 10000))} 萬元**，或被迫變賣投資本金。
+
+### P8｜退場選項 2（無小水庫）：期滿賣掉房子償還貸款
+- 以預估市值 ${formatNumber(sim.projected20YrPropertyValueWan)} 萬清償 ${formatNumber(sim.targetPayoffLoanWan)} 萬貸款，取回餘款 ${formatNumber(sim.netSaleProceedsAfterLoanPayoffWan)} 萬與初始本金 ${formatNumber(sim.bigReservoirPrincipalWan)} 萬，但失去自住房產。
+
+### P9｜💡 @房產活化大師 升級建議：為何推薦加裝「儲蓄小水庫」？
+- 對比試算：若從寬限期高額現金流中提撥建立小水庫（依每存 ${sim.smallBaseMonthly} 萬、${sim.smallBaseYears} 年複利效果 ${formatNumber(sim.smallCompoundEffectWan)} 萬回推月存 ${formatNumber(sim.smallReservoirMonthlySaveNtd)} 元，客戶每月僅需自存 ${formatNumber(sim.clientMonthlySelfSaveNtd)} 元），期滿即可多滾出 **${formatNumber(sim.smallReservoirFinalValueWan)} 萬元**，立刻解鎖「一次還清無債」與「資產最大化」完美退場！
+
+### P10｜升息壓力測試與稅務風險摘要
+- 升息 1 碼（+0.25%）與 2 碼（+0.50%）之月息變化表，以及海外所得 750 萬免稅額、房貸遺產負債扣除額重點提醒。
+
+### P11｜總結與下一步諮詢行動
+- 邀請客戶決定採用「純領息短期套利」或「升級大小水庫長效防護」，進入銀行送件與標的細節配置。`;
+      }
+
+      const slidePromptText = `${headerIntro}
+${globalDesignRules}
+${slidesOutlineBody}`;
 
       const slideTa = document.getElementById("slideHelperPromptTextarea");
       if (slideTa) slideTa.value = slidePromptText;
@@ -4629,6 +5091,19 @@ const REAL_PRICE_DB = {
         });
       }
 
+      const toggleSec3LineBtn = document.getElementById("toggleSec3LineChartBtn");
+      if (toggleSec3LineBtn) {
+        toggleSec3LineBtn.addEventListener("click", () => {
+          const box = document.getElementById("sec3LineChartCollapsible");
+          if (box) {
+            box.classList.toggle("hidden");
+            if (!box.classList.contains("hidden")) {
+              updateStep2TimelineChart(computeFullSimulation());
+            }
+          }
+        });
+      }
+
       const srMultInput = document.getElementById("smallReservoirMultInput");
       if (srMultInput) {
         srMultInput.addEventListener("input", (e) => {
@@ -4660,11 +5135,41 @@ const REAL_PRICE_DB = {
         });
       }
 
+      const slideThemeSelect = document.getElementById("slideThemeOverrideSelect");
+      if (slideThemeSelect) {
+        slideThemeSelect.addEventListener("change", (e) => {
+          appState.slideThemeOverride = e.target.value;
+          renderAll();
+          showToast("已切換簡報視覺風格與色票配置！");
+        });
+      }
+
+      const slideTabAsst = document.getElementById("slideTabAssistantBtn");
+      if (slideTabAsst) {
+        slideTabAsst.addEventListener("click", () => {
+          appState.slidePromptMode = "assistant";
+          renderAll();
+          showToast("已切換至【@簡報助手 專屬 PPTX 指令】分頁");
+        });
+      }
+
+      const slideTabUniv = document.getElementById("slideTabUniversalBtn");
+      if (slideTabUniv) {
+        slideTabUniv.addEventListener("click", () => {
+          appState.slidePromptMode = "universal";
+          renderAll();
+          showToast("已切換至【Canva / Gamma / 多工具通用腳本】分頁");
+        });
+      }
+
       const copySlideBtn = document.getElementById("copySlidePromptBtn");
       if (copySlideBtn) {
         copySlideBtn.addEventListener("click", () => {
           const slideTa = document.getElementById("slideHelperPromptTextarea");
-          if (slideTa) copyTextToClipboard(slideTa.value, "已複製 @簡報助手 專屬指令！請直接貼回對話框送出即可產生 PPTX 簡報");
+          const msg = appState.slidePromptMode === "universal"
+            ? "已複製 Canva / Gamma 跨平台通用簡報腳本！"
+            : "已複製 @簡報助手 專屬旗艦指令！直接貼回對話框送出即可產出可編輯 PPTX";
+          if (slideTa) copyTextToClipboard(slideTa.value, msg);
         });
       }
 
