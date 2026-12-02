@@ -1291,18 +1291,28 @@
         </div>
       </div>
 
-      <!-- SECTION 5: @房產活化大師 結構化指令稿（可複製貼上或保存） -->
-      <div class="bg-white rounded-2xl p-5 border border-slate-200 card-shadow space-y-3 no-print">
-        <div class="flex flex-wrap items-center justify-between gap-2">
+      <!-- SECTION 5: @房產活化大師 結構化召喚指令與完整方案話稿（雙分頁一鍵複製） -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 card-shadow space-y-3.5 no-print">
+        <div class="flex flex-wrap items-center justify-between gap-2.5 border-b border-slate-100 pb-3">
           <div>
-            <h3 class="font-bold text-sm sm:text-base text-slate-900">💬 @房產活化大師 結構化召喚指令與完整規劃摘要</h3>
-            <p class="text-xs text-slate-500">可一鍵複製下方完整參數與診斷摘要，隨時在對話中貼上以延伸討論細節或產出簡報</p>
+            <h3 class="font-bold text-sm sm:text-base text-slate-900">💬 @房產活化大師 結構化召喚指令與完整方案話稿</h3>
+            <p id="masterBottomTabDesc" class="text-xs text-slate-500">已依本次試算數字自動生成一對一顧問現場諮詢話稿（含痛點破冰、大小水庫減壓、三大劇本與 NLP 異議處理），可切換檢視或一鍵複製</p>
           </div>
-          <button type="button" id="copyPromptBottomBtn" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
-            一鍵複製指令稿
-          </button>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
+              <button type="button" id="bottomTabScriptBtn" class="px-3 py-1 rounded-lg text-xs font-extrabold bg-teal-600 text-white shadow-sm transition">
+                🗣️ 一對一顧問方案話稿
+              </button>
+              <button type="button" id="bottomTabPromptBtn" class="px-3 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">
+                📋 結構化召喚指令與摘要
+              </button>
+            </div>
+            <button type="button" id="copyPromptBottomBtn" class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-sm transition">
+              📋 一鍵複製目前內容
+            </button>
+          </div>
         </div>
-        <textarea id="masterPromptTextarea" readonly rows="7" class="w-full rounded-xl bg-slate-900 text-teal-200 font-mono text-xs p-4 border border-slate-700 focus:outline-none"></textarea>
+        <textarea id="masterPromptTextarea" readonly rows="14" class="w-full rounded-xl bg-slate-900 text-teal-100 font-mono text-xs p-4 border border-slate-700 leading-relaxed focus:outline-none"></textarea>
       </div>
 
     </section>
@@ -2077,6 +2087,7 @@ const REAL_PRICE_DB = {
       includeSmallInCashflowViz: true, // 現金流階段與折線圖是否納入小水庫月存試算
       slidePromptMode: "assistant", // 'assistant' (@簡報助手) or 'universal' (Canva/Gamma/多工具通用)
       slideThemeOverride: "auto", // 'auto' | 'aqua_gold' | 'champagne_green' | 'private_bank_navy'
+      masterBottomTab: "script", // 'script' (完整方案話稿) or 'prompt' (結構化召喚指令)
       refiFeeWan: 3.8,
       includeClientInfo: true,
       initialPlan: "目標以房養貸：希望增貸資金的配息完全覆蓋房貸，寬限期內利用活化金額產生純被動淨8%現金流，然後搭配一個儲蓄小水庫，讓他可以複利成長到20年後寬限期後不需自行貼錢，直接夠付房貸。(小水庫的成長規律大約如下:每個月存1萬，存20年後複利效果360萬)",
@@ -4414,7 +4425,85 @@ ${slidesOutlineBody}`;
 
       const slideTa = document.getElementById("slideHelperPromptTextarea");
       if (slideTa) slideTa.value = slidePromptText;
-      document.getElementById("masterPromptTextarea").value = promptText;
+      // Build Dynamic 5-Stage Consultation Script (一對一顧問完整方案話稿)
+      const clientCallName = (useClient && appState.clientName && appState.clientName.trim())
+        ? appState.clientName.trim()
+        : "貴賓";
+      const stageDescLine = sim.hasDifferentTrancheSchedule
+        ? `（特別提醒：本案兩段貸款年限或寬限期不同，全期共分 ${sim.cashflowStages.length} 個階段：${sim.cashflowStages.map(s => `${s.periodLabel}月繳${formatNumber(s.totalPayNtd)}元`).join(" ➔ ")}，過渡期與轉折點我們都已精算清楚。）`
+        : "";
+
+      const stressPlus2Grace = Math.round(
+        calcGraceMonthlyPay(sim.t1.amountWan, sim.t1.rate + 0.50) +
+        calcGraceMonthlyPay(sim.t2.amountWan, sim.t2.rate + 0.50)
+      );
+      const stressPlus2Delta = Math.max(0, stressPlus2Grace - sim.graceMonthlyInterestNtd);
+
+      const consultationScriptText = sim.hasSmallReservoirConcept
+        ? `【@房產活化大師｜一對一顧問諮詢完整方案話稿（大小水庫雙引擎版）】
+
+一、開場破冰：點出「死資產」與「高月付」痛點
+「${clientCallName}，我們剛才透過實價登錄查過您${appState.city}${appState.district}這間 ${appState.areaPing} 坪的房子，近三年行情算下來總價值大約有 ${formatNumber(sim.valuationWan)} 萬元。${appState.hasExistingLoan ? `扣掉目前還剩 ${formatNumber(sim.origBalanceWan)} 萬的房貸，您其實有高達 ${formatNumber(sim.lockedEquityWan)} 萬元（${sim.lockedRatioPct.toFixed(1)}%）的淨值正安靜地鎖在水泥牆裡——它現在不但沒有幫您生出一毛錢，您每個月還得硬掏 ${formatNumber(sim.origMonthlyPay)} 元給銀行，這就是為什麼明明房子增值了，手頭現金流卻還是覺得緊繃的原因。` : `目前房屋沒有任何貸款，等於 ${formatNumber(sim.valuationWan)} 萬元淨值 100% 鎖在水泥牆裡沒有生息。`}今天這套規劃的核心，就是幫您把卡死的磚塊，變成一台會自動生錢的財務時光機。」
+
+二、核心架構：兩段式分流與「大小水庫」雙引擎
+「我們透過新銀行的兩段式方案，把可貸額度規劃到 ${formatNumber(sim.totalNewLoanWan)} 萬元（轉貸 ${formatNumber(sim.t1.amountWan)} 萬 @${sim.t1.rate}%、增貸 ${formatNumber(sim.t2.amountWan)} 萬 @${sim.t2.rate}%）。${stageDescLine}這筆錢會做一個很乾淨的分流：${sim.t1.amountWan > 0 ? `第一段 ${formatNumber(sim.t1.amountWan)} 萬直接幫您把舊房貸結清；` : ""}多出來的 ${formatNumber(sim.bigReservoirPrincipalWan)} 萬，就是您的『大水庫』。我們將這 ${formatNumber(sim.bigReservoirPrincipalWan)} 萬配置在年化約 ${appState.targetYieldPct.toFixed(1)}% 的穩健配息工具裡，它每個月就會穩定幫您流進 +${formatNumber(sim.bigReservoirMonthlyIncomeNtd)} 元（約 +${bigIncomeWanStr} 萬）的被動現金流。」
+
+三、客戶最有感的對比：月存 ${selfSaveWanStr} 萬，釋放近 ${releasedWanStr} 萬自由現金流
+「您可能會問：那 ${formatNumber(sim.totalNewLoanWan)} 萬的房貸每個月要繳多少？寬限期內只繳利息，首期每個月是 ${formatNumber(sim.graceMonthlyInterestNtd)} 元（約 ${loanIntWanStr} 萬）。大水庫每個月給您 ${bigIncomeWanStr} 萬，扣掉銀行利息 ${loanIntWanStr} 萬後，還倒賺 ${((sim.bigReservoirMonthlyIncomeNtd - sim.graceMonthlyInterestNtd)/10000).toFixed(1)} 萬！
+
+為了讓您 ${sim.exitHorizonYears} 年後完全沒有還款壓力，我們同時開一個『小水庫』：按照每個月存 ${sim.smallBaseMonthly} 萬、存 ${sim.smallBaseYears} 年複利效果 ${formatNumber(sim.smallCompoundEffectWan)} 萬的規律，要還清未來 ${formatNumber(sim.targetPayoffLoanWan)} 萬總負債，每個月需要存 ${formatNumber(sim.smallReservoirMonthlySaveNtd)} 元（約 ${smallSaveWanStr} 萬）。重點來了——剛才大水庫付完利息剩下的錢，全部直接幫您灌進小水庫，所以您每個月實際上${sim.postPlanNetBalanceNtd < 0 ? `只需要再為自己補存大約 ${formatNumber(sim.clientMonthlySelfSaveNtd)} 元（約 ${selfSaveWanStr} 萬）` : `完全不用貼錢，每月還淨多出 +${formatNumber(sim.clientMonthlySurplusNtd)} 元`}！
+
+您算一下這個前後差別：${appState.hasExistingLoan ? `原本您每個月要繳 ${origPayWanStr} 萬（${formatNumber(sim.origMonthlyPay)} 元）給銀行，這筆錢繳出去就沒了；規劃之後，您每個月只需要為自己存下 ${selfSaveWanStr} 萬，等於每個月多釋放了將近 ${formatNumber(sim.releasedMonthlyCashflowNtd)} 元（約 ${releasedWanStr} 萬）的自由現金流` : `規劃之後每個月只需存下 ${selfSaveWanStr} 萬`}，而且這筆錢是存進您自己的小水庫，${sim.exitHorizonYears} 年後會滾成 ${formatNumber(sim.smallReservoirFinalValueWan)} 萬元！」
+
+四、化解最大焦慮：${sim.exitHorizonYears} 年後寬限期滿的「三大完美退場劇本」
+「很多人聽到這裡會擔心：『那 ${sim.exitHorizonYears} 年後寬限期結束怎麼辦？』一般人面對 ${sim.exitHorizonYears} 年後的本息攤還（約 ${formatNumber(sim.theater2PostGraceLoanPayNtd)} 元/月）會焦慮，但到時候您手上是握著 ${formatNumber(sim.smallReservoirFinalValueWan)} 萬（小水庫）＋ ${formatNumber(sim.bigReservoirPrincipalWan)} 萬（大水庫）＝ 合計 ${formatNumber(sim.theater2CombinedBigReservoirWan)} 萬元的龐大資產，您是坐在沙發上泡茶，從容挑選以下三個劇本：
+1. 劇本一（無債一身輕）：直接把小水庫的 ${formatNumber(sim.smallReservoirFinalValueWan)} 萬提領出來一次還清銀行房貸，從此零負債，名下留著一間無貸款房子，大水庫 ${formatNumber(sim.bigReservoirPrincipalWan)} 萬繼續每個月幫您領 +${formatNumber(sim.bigReservoirMonthlyIncomeNtd)} 元退休零用錢。
+2. 劇本二（資產最大化）：不急著還銀行，把小水庫 ${formatNumber(sim.smallReservoirFinalValueWan)} 萬直接加碼併入大水庫，總本金擴大到 ${formatNumber(sim.theater2CombinedBigReservoirWan)} 萬，每個月配息立刻跳升到 +${formatNumber(sim.theater2BoostedMonthlyIncomeNtd)} 元，拿來付後 ${sim.remainingTenorAfterExit} 年的本息攤還（約 ${formatNumber(sim.theater2PostGraceLoanPayNtd)} 元/月）綽綽有餘，每個月還${sim.theater2MonthlyNetSurplusNtd >= 0 ? `倒賺 +${formatNumber(sim.theater2MonthlyNetSurplusNtd)} 元` : `僅補貼 ${formatNumber(Math.abs(sim.theater2MonthlyNetSurplusNtd))} 元`}！${sim.maxLoanYears} 年期滿後，無債房產跟 ${formatNumber(sim.theater2CombinedBigReservoirWan)} 萬現金資產全部歸您。
+3. 劇本三（獲利了結轉身）：到時候如果想換屋或退休，把房子賣掉（預估增值後約 ${formatNumber(sim.projected20YrPropertyValueWan)} 萬）清償房貸，淨拿約 +${formatNumber(sim.netSaleProceedsAfterLoanPayoffWan)} 萬售屋現金，加上完全沒動用的大小水庫 ${formatNumber(sim.theater2CombinedBigReservoirWan)} 萬，手握 ${formatNumber(sim.theater3TotalLiquidWealthWan)} 萬元總資產華麗退場。」
+
+五、現場常見疑問・一句話換框回應（NLP 備忘）
+• 若客戶問「借 ${formatNumber(sim.totalNewLoanWan)} 萬會不會壓力很大或升息怎麼辦？」：
+  「負債可怕是因為沒有對應資產；但我們這 ${formatNumber(sim.totalNewLoanWan)} 萬有 ${formatNumber(sim.bigReservoirPrincipalWan)} 萬立刻放進會生息的大水庫，還有小水庫逐月累積還本，而且就算未來升息兩碼（+0.50%），每月利息也僅多出約 ${formatNumber(stressPlus2Delta)} 元，完全在您的安全防禦舒適圈內，這叫有防護網的良性資產配置。」
+• 稅務傳承一句話收尾：
+  「這套架構也同時幫您預留了稅務保護：大水庫每年約 ${((sim.bigReservoirMonthlyIncomeNtd * 12)/10000).toFixed(1)} 萬現金流可搭配海外所得 750 萬免稅額規劃，而 ${formatNumber(sim.totalNewLoanWan)} 萬合法房貸在傳承時也是最天然的遺產負債扣除額，讓資產進可攻、退可守。」`
+        : `【@房產活化大師｜一對一顧問諮詢完整方案話稿（單純活化領息・風險提醒版）】
+
+一、開場破冰：點出「死資產」與「現金流釋放」
+「${clientCallName}，您這間位於${appState.city}${appState.district} ${appState.areaPing} 坪的房子，實價登錄近三年估值約 ${formatNumber(sim.valuationWan)} 萬元。透過新銀行轉增貸規劃 ${formatNumber(sim.totalNewLoanWan)} 萬元，扣掉原本房貸 ${formatNumber(sim.origBalanceWan)} 萬後，可以釋放出 ${formatNumber(sim.bigReservoirPrincipalWan)} 萬元的流動資金。${stageDescLine}」
+
+二、寬限期到期之前的高額現金流優勢（前 ${sim.exitHorizonYears} 年）
+「如果我們像您目前設定的，先不另外提撥儲蓄小水庫，而是將 ${formatNumber(sim.bigReservoirPrincipalWan)} 萬直接投入年化約 ${appState.targetYieldPct.toFixed(1)}% 的配息工具，每個月可產出 +${formatNumber(sim.bigReservoirMonthlyIncomeNtd)} 元（約 +${bigIncomeWanStr} 萬）的被動收入；扣除寬限期每月房貸利息 ${formatNumber(sim.graceMonthlyInterestNtd)} 元（約 ${loanIntWanStr} 萬）後，每個月可自由支配的淨現金流高達 +${formatNumber(pureGraceNetCashflowNtd)} 元（約 +${pureGraceNetCashflowWanStr} 萬）！相較於原本每月要繳 ${origPayWanStr} 萬給銀行，等於寬限期內每月來回多出 +${((sim.origMonthlyPay + pureGraceNetCashflowNtd)/10000).toFixed(1)} 萬元的生活餘裕。」
+
+三、坦誠揭露寬限期到期的重大風險（第 ${sim.exitHorizonYears + 1} 年起）
+「不過身為您的顧問，我一定要把話講在前面：因為我們前 ${sim.exitHorizonYears} 年沒有把多出來的現金流存進『儲蓄小水庫』，第 ${sim.exitHorizonYears + 1} 年寬限期一結束，${formatNumber(sim.targetPayoffLoanWan)} 萬本金必須在剩餘 ${sim.remainingTenorAfterExit} 年內攤還，每月應繳本息會瞬間跳升到 ${formatNumber(postGraceLoanPayNtd)} 元（約 ${postGraceLoanPayWanStr} 萬/月）！就算把配息全部貼上去，每個月仍會出現 -${formatNumber(postGraceShortfallNtd)} 元（-${postGraceShortfallWanStr} 萬）的現金流缺口。」
+
+四、沒有小水庫時，屆時僅剩兩個退場選項
+「到了第 ${sim.exitHorizonYears} 年寬限期滿，您基本上只剩下兩個選擇：
+1. 選項一（硬著頭皮繳高額本息）：後 ${sim.remainingTenorAfterExit} 年每個月自己硬貼 ${postGraceShortfallWanStr} 萬元，或是逐月賣掉原本的投資本金來還房貸。
+2. 選項二（賣掉房子清償負債）：如果不想承受高額月付，就只能把房子賣掉（預估市值約 ${formatNumber(sim.projected20YrPropertyValueWan)} 萬）還清 ${formatNumber(sim.targetPayoffLoanWan)} 萬貸款，雖然可拿回售屋餘款與本金，但就會失去這間房子。」
+
+五、@房產活化大師 升級建議（一句話引導）
+「所以 ${clientCallName}，我們只要從現在寬限期每個月多出來的 +${pureGraceNetCashflowWanStr} 萬裡面，有紀律地分流建立一個『儲蓄小水庫』（月存 ${smallSaveWanStr} 萬，您自己其實只需補貼 ${selfSaveWanStr} 萬，還是比原本月繳 ${origPayWanStr} 萬輕鬆！），${sim.exitHorizonYears} 年後就能多滾出 ${formatNumber(sim.smallReservoirFinalValueWan)} 萬元直接還清房貸或加碼放大，徹底把未來的風險變成您的選擇權！」`;
+
+      // Sync bottom two-tab UI and textarea content
+      const bottomTabScriptBtn = document.getElementById("bottomTabScriptBtn");
+      const bottomTabPromptBtn = document.getElementById("bottomTabPromptBtn");
+      const bottomTabDesc = document.getElementById("masterBottomTabDesc");
+      const isScriptTab = appState.masterBottomTab !== "prompt";
+
+      if (bottomTabScriptBtn && bottomTabPromptBtn) {
+        if (isScriptTab) {
+          bottomTabScriptBtn.className = "px-3 py-1 rounded-lg text-xs font-extrabold bg-teal-600 text-white shadow-sm transition";
+          bottomTabPromptBtn.className = "px-3 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition";
+          if (bottomTabDesc) bottomTabDesc.textContent = "已依本次試算數字自動生成「一對一顧問現場諮詢話稿」（含痛點破冰、大小水庫減壓、退場劇本與 NLP 異議處理），可直接照唸或複製微調";
+        } else {
+          bottomTabScriptBtn.className = "px-3 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition";
+          bottomTabPromptBtn.className = "px-3 py-1 rounded-lg text-xs font-extrabold bg-slate-900 text-white shadow-sm transition";
+          if (bottomTabDesc) bottomTabDesc.textContent = "可一鍵複製下方完整參數與診斷摘要，隨時貼回對話中以延伸討論細節";
+        }
+      }
+
+      document.getElementById("masterPromptTextarea").value = isScriptTab ? consultationScriptText : promptText;
       updateStep2TimelineChart(sim);
     }
 
@@ -4558,9 +4647,29 @@ ${slidesOutlineBody}`;
         const text = document.getElementById("masterPromptTextarea").value;
         copyTextToClipboard(text, "已複製 @房產活化大師 完整規劃指令與摘要！");
       });
+      const bTabScript = document.getElementById("bottomTabScriptBtn");
+      const bTabPrompt = document.getElementById("bottomTabPromptBtn");
+      if (bTabScript) {
+        bTabScript.addEventListener("click", () => {
+          appState.masterBottomTab = "script";
+          renderAll();
+          showToast("已切換為【一對一顧問方案話稿】");
+        });
+      }
+      if (bTabPrompt) {
+        bTabPrompt.addEventListener("click", () => {
+          appState.masterBottomTab = "prompt";
+          renderAll();
+          showToast("已切換為【結構化召喚指令與規劃摘要】");
+        });
+      }
+
       document.getElementById("copyPromptBottomBtn").addEventListener("click", () => {
         const text = document.getElementById("masterPromptTextarea").value;
-        copyTextToClipboard(text, "已複製 @房產活化大師 結構化指令稿！");
+        const msg = appState.masterBottomTab !== "prompt"
+          ? "已複製一對一顧問完整方案話稿！"
+          : "已複製 @房產活化大師 結構化指令稿！";
+        copyTextToClipboard(text, msg);
       });
       document.getElementById("printReportBtn").addEventListener("click", () => {
         window.print();
