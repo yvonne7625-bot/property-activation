@@ -3618,11 +3618,23 @@ const REAL_PRICE_DB = {
       // Pure cashflow during grace period when NO small reservoir is saved:
       const pureGraceNetCashflowNtd = sim.bigReservoirMonthlyIncomeNtd - sim.graceMonthlyInterestNtd;
       const pureGraceNetCashflowWanStr = (pureGraceNetCashflowNtd / 10000).toFixed(1);
+      const isPureGracePositive = pureGraceNetCashflowNtd >= 0;
+      const pureGraceAbsWanStr = (Math.abs(pureGraceNetCashflowNtd) / 10000).toFixed(1);
+      const pureGraceSignedWanStr = `${isPureGracePositive ? '+' : '-'}${pureGraceAbsWanStr}`;
+      const pureGraceSignedNtdStr = `${isPureGracePositive ? '+' : '-'}${formatNumber(Math.abs(pureGraceNetCashflowNtd))}`;
+      const graceVsOrigImproveNtd = sim.origMonthlyPay + pureGraceNetCashflowNtd;
+      const graceVsOrigImproveWanStr = (Math.abs(graceVsOrigImproveNtd) / 10000).toFixed(1);
+      const isReleasedPositive = sim.releasedMonthlyCashflowNtd >= 0;
+      const releasedAbsWanStr = (Math.abs(sim.releasedMonthlyCashflowNtd) / 10000).toFixed(1);
+      const releasedSignedWanStr = `${isReleasedPositive ? '+' : '-'}${releasedAbsWanStr}`;
       // Post-grace payment shock when NO small reservoir is saved:
       const postGraceLoanPayNtd = Math.round(sim.combinedPostGracePay);
       const postGraceLoanPayWanStr = (postGraceLoanPayNtd / 10000).toFixed(1);
       const postGraceShortfallNtd = postGraceLoanPayNtd - sim.bigReservoirMonthlyIncomeNtd;
       const postGraceShortfallWanStr = (Math.abs(postGraceShortfallNtd) / 10000).toFixed(1);
+      const hasPostGraceShortfall = postGraceShortfallNtd > 0;
+      const postGraceSurplusNtd = Math.max(0, sim.bigReservoirMonthlyIncomeNtd - postGraceLoanPayNtd);
+      const postGraceSurplusWanStr = (postGraceSurplusNtd / 10000).toFixed(1);
 
       const formulaTagEl = document.getElementById("masterSmallFormulaTag");
       const mathGridEl = document.getElementById("masterReservoirMathGrid");
@@ -3674,8 +3686,14 @@ const REAL_PRICE_DB = {
               <div class="text-xs text-amber-900">
                 配息 ${bigIncomeWanStr}萬 － 利息 ${loanIntWanStr}萬 － 小水庫 ${smallSaveWanStr}萬
               </div>
-              <div class="text-[11px] text-emerald-700 font-bold pt-1">
-                ✨ 較原本月繳 ${origPayWanStr} 萬，每月釋放約 ${releasedWanStr} 萬現金流！
+              <div class="text-[11px] ${!appState.hasExistingLoan ? 'text-teal-700' : (isReleasedPositive ? 'text-emerald-700' : 'text-amber-700')} font-bold pt-1">
+                ${!appState.hasExistingLoan
+                  ? (sim.postPlanNetBalanceNtd < 0
+                      ? `✨ 無原房貸活化：每月為自己紀律存下 ${selfSaveWanStr} 萬累積複利`
+                      : `✨ 無原房貸活化：配息全額覆蓋並淨多出 +${(sim.clientMonthlySurplusNtd/10000).toFixed(1)} 萬/月！`)
+                  : (isReleasedPositive
+                      ? `✨ 較原本月繳 ${origPayWanStr} 萬，每月釋放約 ${releasedAbsWanStr} 萬現金流！`
+                      : `⚠️ 較原本月繳 ${origPayWanStr} 萬，每月需多提撥 ${releasedAbsWanStr} 萬存入小水庫`)}
               </div>
             </div>
           `;
@@ -3688,18 +3706,24 @@ const REAL_PRICE_DB = {
               <div class="space-y-2">
                 <div class="flex items-center justify-between">
                   <span class="px-2.5 py-0.5 rounded-md bg-rose-600 text-white text-xs font-bold">規劃前（原本模式）</span>
-                  <span class="text-xs font-bold text-rose-800">現金流被銀行鎖死</span>
+                  <span class="text-xs font-bold text-rose-800">${appState.hasExistingLoan ? '現金流被銀行鎖死' : '房產淨值完全沉睡'}</span>
                 </div>
-                <h4 class="text-base font-extrabold text-rose-950">每個月硬掏 ${origPayWanStr} 萬（${formatNumber(sim.origMonthlyPay)} 元）繳給銀行</h4>
+                <h4 class="text-base font-extrabold text-rose-950">
+                  ${appState.hasExistingLoan
+                    ? `每個月硬掏 ${origPayWanStr} 萬（${formatNumber(sim.origMonthlyPay)} 元）繳給銀行`
+                    : `名下無現有房貸，但 ${formatNumber(sim.lockedEquityWan)} 萬房產淨值完全靜止`}
+                </h4>
                 <ul class="text-xs text-slate-700 space-y-1.5 pt-1">
-                  <li>• <strong>每月純消耗支出：</strong>每月固定被銀行扣走 <strong>${formatNumber(sim.origMonthlyPay)} 元</strong>，手頭現金流緊繃。</li>
+                  ${appState.hasExistingLoan
+                    ? `<li>• <strong>每月純消耗支出：</strong>每月固定被銀行扣走 <strong>${formatNumber(sim.origMonthlyPay)} 元</strong>，手頭現金流緊繃。</li>`
+                    : `<li>• <strong>無房貸月付但零現金流：</strong>目前雖無銀行月付壓力（0 元/月），但龐大資產未產生任何被動收入。</li>`}
                   <li>• <strong>房屋淨值死錢化：</strong>高達 <strong>${formatNumber(sim.lockedEquityWan)} 萬元</strong> 的房產淨值凍在水泥牆內，0 配息、0 複利。</li>
-                  <li>• <strong>缺乏退場彈性：</strong>還款期間若遇資金需求，已還進去的本金無法自由動用。</li>
+                  <li>• <strong>缺乏資金彈性：</strong>若未來有退休金或大額資金需求，不動產無法即時拆解變現。</li>
                 </ul>
               </div>
               <div class="bg-white/90 rounded-xl p-3 border border-rose-200 flex items-center justify-between">
                 <span class="text-xs font-bold text-slate-600">規劃前每月給銀行：</span>
-                <strong class="text-lg font-extrabold text-rose-700">-${origPayWanStr} 萬元 / 月</strong>
+                <strong class="text-lg font-extrabold text-rose-700">${appState.hasExistingLoan ? `-${origPayWanStr} 萬元 / 月` : '0 元 / 月（無貸款）'}</strong>
               </div>
             </div>
 
@@ -3714,8 +3738,12 @@ const REAL_PRICE_DB = {
                 </div>
                 <h4 class="text-base sm:text-lg font-extrabold text-teal-950">
                   ${sim.postPlanNetBalanceNtd < 0
-                    ? `每月只需「為自己存下 ${selfSaveWanStr} 萬（${formatNumber(sim.clientMonthlySelfSaveNtd)} 元）」，有紀律釋放近 ${releasedWanStr} 萬/月現金流！`
-                    : `大水庫配息全額付清房貸利息與小水庫儲蓄，每月釋放 +${releasedWanStr} 萬自由現金流！`
+                    ? (!appState.hasExistingLoan
+                        ? `每月只需「為自己存下 ${selfSaveWanStr} 萬（${formatNumber(sim.clientMonthlySelfSaveNtd)} 元）」，即可啟動 ${formatNumber(sim.theater2CombinedBigReservoirWan)} 萬大小水庫雙引擎！`
+                        : (isReleasedPositive
+                            ? `每月只需「為自己存下 ${selfSaveWanStr} 萬（${formatNumber(sim.clientMonthlySelfSaveNtd)} 元）」，較原房貸釋放約 ${releasedAbsWanStr} 萬/月現金流！`
+                            : `每月「為自己存下 ${selfSaveWanStr} 萬（${formatNumber(sim.clientMonthlySelfSaveNtd)} 元）」（較原房貸多存 ${releasedAbsWanStr} 萬/月進自己口袋）！`))
+                    : `大水庫配息全額付清房貸利息與小水庫儲蓄，每月淨多出 +${(sim.clientMonthlySurplusNtd/10000).toFixed(1)} 萬${appState.hasExistingLoan ? `（較原房貸釋放 +${releasedAbsWanStr} 萬/月）` : ''}！`
                   }
                 </h4>
                 <div class="bg-white/90 rounded-xl p-3.5 border border-teal-200 text-xs space-y-1.5 text-slate-700">
@@ -3736,15 +3764,19 @@ const REAL_PRICE_DB = {
                   </div>
                   <div class="pt-1.5 text-xs leading-relaxed">
                     👉 <strong>精算結果：</strong><code class="font-bold text-teal-900">現金流 (+${bigIncomeWanStr}萬) － 貸款利息 (${loanIntWanStr}萬) － 小水庫儲蓄 (${smallSaveWanStr}萬) ➔ ${sim.postPlanNetBalanceNtd < 0 ? '每月僅需為自己存下 ' + selfSaveWanStr + '萬' : '每月淨多出 +' + (sim.clientMonthlySurplusNtd/10000).toFixed(1) + '萬'}</code>。
-                    相比規劃前每月繳 <strong>${origPayWanStr} 萬</strong> 給銀行，規劃後有紀律地釋放了將近每個月 <strong>${releasedWanStr} 萬元（${formatNumber(sim.releasedMonthlyCashflowNtd)} 元/月）</strong> 的現金流，且 ${sim.exitHorizonYears} 年後小水庫複利效果達 <strong>${formatNumber(sim.smallReservoirFinalValueWan)} 萬元</strong>，直接夠付房貸！
+                    ${appState.hasExistingLoan
+                      ? (isReleasedPositive
+                          ? `相比規劃前每月繳 <strong>${origPayWanStr} 萬</strong> 給銀行，規劃後有紀律地釋放了每個月約 <strong>+${releasedAbsWanStr} 萬元（+${formatNumber(sim.releasedMonthlyCashflowNtd)} 元/月）</strong> 的現金流，`
+                          : `相比規劃前每月繳 <strong>${origPayWanStr} 萬</strong> 給銀行，規劃後每月需多提撥 <strong>${releasedAbsWanStr} 萬元（${formatNumber(Math.abs(sim.releasedMonthlyCashflowNtd))} 元/月）</strong> 存入自己的小水庫，`)
+                      : `在無原房貸基準下，您只需透過小水庫紀律累積，`}且第 ${sim.exitHorizonYears} 年小水庫複利效果達 <strong>${formatNumber(sim.smallReservoirFinalValueWan)} 萬元</strong>，徹底掌控退場主動權！
                   </div>
                 </div>
               </div>
 
               <div class="grid grid-cols-2 gap-3">
-                <div class="bg-emerald-600 text-white rounded-xl p-3 flex items-center justify-between">
-                  <span class="text-xs font-bold">每月釋放自由現金流：</span>
-                  <strong class="text-base sm:text-lg font-extrabold">+${releasedWanStr} 萬 / 月</strong>
+                <div class="${isReleasedPositive ? 'bg-emerald-600' : 'bg-amber-600'} text-white rounded-xl p-3 flex items-center justify-between">
+                  <span class="text-xs font-bold">${!appState.hasExistingLoan ? (sim.postPlanNetBalanceNtd >= 0 ? '每月淨增被動現金流：' : '每月自存小水庫金額：') : (isReleasedPositive ? '每月釋放自由現金流：' : '較原月付每月多存：')}</span>
+                  <strong class="text-base sm:text-lg font-extrabold">${!appState.hasExistingLoan ? (sim.postPlanNetBalanceNtd >= 0 ? `+${(sim.clientMonthlySurplusNtd/10000).toFixed(1)} 萬 / 月` : `-${selfSaveWanStr} 萬 / 月`) : `${releasedSignedWanStr} 萬 / 月`}</strong>
                 </div>
                 <div class="bg-indigo-900 text-white rounded-xl p-3 flex items-center justify-between">
                   <span class="text-xs font-bold">${sim.exitHorizonYears}年後大小水庫總資產：</span>
@@ -3937,21 +3969,21 @@ const REAL_PRICE_DB = {
               <div class="text-[11px] text-sky-700 font-semibold pt-1">前 ${sim.exitHorizonYears} 年只繳息、本金 ${formatNumber(sim.targetPayoffLoanWan)} 萬未還</div>
             </div>
 
-            <div class="bg-teal-50 rounded-xl p-4 border border-teal-300 space-y-1">
-              <div class="text-xs font-bold text-teal-900">寬限期到期前 ③：每月高額淨現金流</div>
-              <div class="text-xl font-extrabold text-teal-700">
-                ${pureGraceNetCashflowNtd >= 0 ? '+' : ''}${pureGraceNetCashflowWanStr} 萬 / 月
+            <div class="${isPureGracePositive ? 'bg-teal-50 border-teal-300' : 'bg-amber-50 border-amber-300'} rounded-xl p-4 border space-y-1">
+              <div class="text-xs font-bold ${isPureGracePositive ? 'text-teal-900' : 'text-amber-900'}">${isPureGracePositive ? '寬限期到期前 ③：每月高額淨現金流' : '寬限期到期前 ③：每月利息補貼差額'}</div>
+              <div class="text-xl font-extrabold ${isPureGracePositive ? 'text-teal-700' : 'text-amber-700'}">
+                ${pureGraceSignedWanStr} 萬 / 月
               </div>
-              <div class="text-xs text-teal-800">精算值：${pureGraceNetCashflowNtd >= 0 ? '+' : ''}${formatNumber(pureGraceNetCashflowNtd)} 元/月</div>
-              <div class="text-[11px] text-teal-700 font-bold pt-1">因未存小水庫，寬限期內可自由花用</div>
+              <div class="text-xs ${isPureGracePositive ? 'text-teal-800' : 'text-amber-800'}">精算值：${pureGraceSignedNtdStr} 元/月</div>
+              <div class="text-[11px] ${isPureGracePositive ? 'text-teal-700' : 'text-amber-700'} font-bold pt-1">${isPureGracePositive ? '因未存小水庫，寬限期內可自由花用' : `配息不足覆蓋利息，每月需自行補貼 ${formatNumber(Math.abs(pureGraceNetCashflowNtd))} 元`}</div>
             </div>
 
             <div class="bg-rose-50 rounded-xl p-4 border-2 border-rose-400 space-y-1">
               <div class="text-xs font-bold text-rose-800">⚠️ 寬限期到期後 ④：每月本息暴增風險</div>
               <div class="text-xl font-extrabold text-rose-700">月繳 ${postGraceLoanPayWanStr} 萬 / 月</div>
               <div class="text-xs text-rose-900">暴增至 ${formatNumber(postGraceLoanPayNtd)} 元/月</div>
-              <div class="text-[11px] text-rose-700 font-extrabold pt-1">
-                扣配息後每月仍需硬貼 -${postGraceShortfallWanStr} 萬/月！
+              <div class="text-[11px] ${hasPostGraceShortfall ? 'text-rose-700' : 'text-emerald-700'} font-extrabold pt-1">
+                ${hasPostGraceShortfall ? `扣配息後每月仍需硬貼 -${postGraceShortfallWanStr} 萬/月！` : `配息已可覆蓋本息，每月淨剩 +${postGraceSurplusWanStr} 萬/月`}
               </div>
             </div>
           `;
@@ -3959,25 +3991,37 @@ const REAL_PRICE_DB = {
 
         if (compareEl) {
           compareEl.innerHTML = `
-            <!-- 左側：寬限期到期之前的高額現金流優勢 -->
-            <div class="lg:col-span-6 rounded-2xl p-5 bg-gradient-to-br from-emerald-50 to-teal-50 border-2 border-teal-400 flex flex-col justify-between space-y-3">
+            <!-- 左側：寬限期到期之前的現金流狀態（依正負自動分流） -->
+            <div class="lg:col-span-6 rounded-2xl p-5 ${isPureGracePositive ? 'bg-gradient-to-br from-emerald-50 to-teal-50 border-teal-400' : 'bg-gradient-to-br from-amber-50 to-orange-50/60 border-amber-400'} border-2 flex flex-col justify-between space-y-3">
               <div class="space-y-2">
                 <div class="flex items-center justify-between">
-                  <span class="px-2.5 py-0.5 rounded-md bg-teal-700 text-white text-xs font-bold">階段一：寬限期到期之前（前 ${sim.exitHorizonYears} 年）</span>
-                  <span class="text-xs font-bold text-teal-800">短期高額正現金流</span>
+                  <span class="px-2.5 py-0.5 rounded-md ${isPureGracePositive ? 'bg-teal-700' : 'bg-amber-600'} text-white text-xs font-bold">階段一：寬限期到期之前（前 ${sim.exitHorizonYears} 年）</span>
+                  <span class="text-xs font-bold ${isPureGracePositive ? 'text-teal-800' : 'text-amber-800'}">${isPureGracePositive ? '短期高額正現金流' : (graceVsOrigImproveNtd > 0 && appState.hasExistingLoan ? '大幅減輕月付壓力' : '配息不足覆蓋利息')}</span>
                 </div>
-                <h4 class="text-base sm:text-lg font-extrabold text-teal-950">
-                  每月直接多出 ${pureGraceNetCashflowNtd >= 0 ? '+' : ''}${pureGraceNetCashflowWanStr} 萬（${formatNumber(pureGraceNetCashflowNtd)} 元）高額現金流，且免繳原房貸 ${origPayWanStr} 萬！
+                <h4 class="text-base sm:text-lg font-extrabold ${isPureGracePositive ? 'text-teal-950' : 'text-amber-950'}">
+                  ${isPureGracePositive
+                    ? `每月直接多出 +${pureGraceAbsWanStr} 萬（+${formatNumber(pureGraceNetCashflowNtd)} 元）高額現金流${appState.hasExistingLoan ? `，且免繳原房貸 ${origPayWanStr} 萬` : ''}！`
+                    : (graceVsOrigImproveNtd > 0 && appState.hasExistingLoan
+                        ? `寬限期每月僅需補貼 ${pureGraceAbsWanStr} 萬（${formatNumber(Math.abs(pureGraceNetCashflowNtd))} 元），較原房貸 ${origPayWanStr} 萬省下 ${graceVsOrigImproveWanStr} 萬／月！`
+                        : `寬限期內配息不足覆蓋利息，每月仍需自行補貼 ${pureGraceAbsWanStr} 萬（${formatNumber(Math.abs(pureGraceNetCashflowNtd))} 元）！`)}
                 </h4>
                 <ul class="text-xs text-slate-700 space-y-1.5 pt-1">
-                  <li>• <strong>配息全數自由支配：</strong>活化資金 ${formatNumber(sim.bigReservoirPrincipalWan)} 萬每月產出 <strong>+${bigIncomeWanStr} 萬元</strong>，扣除寬限期房貸月息 <strong>${loanIntWanStr} 萬元</strong> 後，每月淨剩 <strong>+${pureGraceNetCashflowWanStr} 萬元</strong>。</li>
-                  <li>• <strong>相較規劃前現金流大增：</strong>原本每月要繳 <strong>${origPayWanStr} 萬元</strong> 給銀行，現在不僅不用掏錢，每個月還倒領 <strong>+${pureGraceNetCashflowWanStr} 萬元</strong>（來回差額達 <strong>+${((sim.origMonthlyPay + pureGraceNetCashflowNtd)/10000).toFixed(1)} 萬/月</strong>）。</li>
-                  <li>• <strong>潛在盲點：</strong>因為沒有將多出的現金流放入「儲蓄小水庫」進行複利累積，${sim.exitHorizonYears} 年後小水庫餘額為 <strong>0 元</strong>。</li>
+                  ${isPureGracePositive
+                    ? `<li>• <strong>配息全數自由支配：</strong>活化資金 ${formatNumber(sim.bigReservoirPrincipalWan)} 萬每月產出 <strong>+${bigIncomeWanStr} 萬元</strong>，扣除寬限期房貸月息 <strong>${loanIntWanStr} 萬元</strong> 後，每月淨剩 <strong>+${pureGraceAbsWanStr} 萬元</strong>。</li>`
+                    : `<li>• <strong>配息協助抵扣大部分利息：</strong>活化資金 ${formatNumber(sim.bigReservoirPrincipalWan)} 萬每月產出 <strong>+${bigIncomeWanStr} 萬元</strong>，抵扣寬限期房貸月息 <strong>${loanIntWanStr} 萬元</strong> 後，每月仍需自行補貼利息差額 <strong>-${pureGraceAbsWanStr} 萬元（-${formatNumber(Math.abs(pureGraceNetCashflowNtd))} 元）</strong>。</li>`}
+                  ${appState.hasExistingLoan
+                    ? (isPureGracePositive
+                        ? `<li>• <strong>相較規劃前現金流大增：</strong>原本每月要繳 <strong>${origPayWanStr} 萬元</strong> 給銀行，現在不僅不用掏錢，每個月還倒領 <strong>+${pureGraceAbsWanStr} 萬元</strong>（來回改善達 <strong>+${graceVsOrigImproveWanStr} 萬/月</strong>）。</li>`
+                        : (graceVsOrigImproveNtd > 0
+                            ? `<li>• <strong>相較規劃前大幅減壓：</strong>原本每月要繳 <strong>${origPayWanStr} 萬元</strong> 給銀行，規劃後只需補貼 <strong>${pureGraceAbsWanStr} 萬元</strong>，每月實際少掏出 <strong>+${graceVsOrigImproveWanStr} 萬元</strong> 的現金流壓力。</li>`
+                            : `<li>• <strong>相較規劃前支出增加：</strong>原本每月繳 <strong>${origPayWanStr} 萬元</strong>，規劃後寬限期需補貼 <strong>${pureGraceAbsWanStr} 萬元</strong>（每月多支出 <strong>${graceVsOrigImproveWanStr} 萬元</strong>），建議檢視增貸成數或預期殖利率。</li>`))
+                    : `<li>• <strong>目前為無貸款房產活化：</strong>規劃後寬限期每月淨現金流為 <strong>${pureGraceSignedWanStr} 萬元（${pureGraceSignedNtdStr} 元/月）</strong>。</li>`}
+                  <li>• <strong>潛在盲點：</strong>因為未同步建立「儲蓄小水庫」進行複利還本，${sim.exitHorizonYears} 年後小水庫餘額為 <strong>0 元</strong>。</li>
                 </ul>
               </div>
-              <div class="bg-white/90 rounded-xl p-3 border border-teal-300 flex items-center justify-between">
-                <span class="text-xs font-bold text-slate-700">寬限期到期前每月淨現金流：</span>
-                <strong class="text-lg font-extrabold text-emerald-700">+${pureGraceNetCashflowWanStr} 萬元 / 月</strong>
+              <div class="bg-white/90 rounded-xl p-3 border ${isPureGracePositive ? 'border-teal-300' : 'border-amber-300'} flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-700">${isPureGracePositive ? '寬限期到期前每月淨現金流：' : '寬限期到期前每月需自行補貼：'}</span>
+                <strong class="text-lg font-extrabold ${isPureGracePositive ? 'text-emerald-700' : 'text-amber-700'}">${pureGraceSignedWanStr} 萬元 / 月</strong>
               </div>
             </div>
 
@@ -3993,13 +4037,15 @@ const REAL_PRICE_DB = {
                 </h4>
                 <ul class="text-xs text-slate-700 space-y-1.5 pt-1">
                   <li>• <strong>月付金瞬間跳升 ${(postGraceLoanPayNtd / Math.max(1, sim.graceMonthlyInterestNtd)).toFixed(1)} 倍：</strong>寬限期一到，銀行要求在剩餘 ${sim.remainingTenorAfterExit} 年內還清 ${formatNumber(sim.targetPayoffLoanWan)} 萬本息，每月應繳金額從 <strong>${loanIntWanStr} 萬</strong> 暴增為 <strong>${postGraceLoanPayWanStr} 萬元</strong>！</li>
-                  <li>• <strong>配息不敷支付，每月倒貼巨款：</strong>即便拿活化配息（+${bigIncomeWanStr} 萬/月）去抵扣，每個月仍會出現高達 <strong>-${postGraceShortfallWanStr} 萬元（-${formatNumber(postGraceShortfallNtd)} 元/月）</strong> 的現金流缺口！</li>
+                  ${hasPostGraceShortfall
+                    ? `<li>• <strong>配息不敷支付，每月倒貼巨款：</strong>即便拿活化配息（+${bigIncomeWanStr} 萬/月）去抵扣，每個月仍會出現高達 <strong>-${postGraceShortfallWanStr} 萬元（-${formatNumber(postGraceShortfallNtd)} 元/月）</strong> 的現金流缺口！</li>`
+                    : `<li>• <strong>配息可覆蓋本息攤還：</strong>活化配息（+${bigIncomeWanStr} 萬/月）抵扣本息後，每月仍淨剩 <strong>+${postGraceSurplusWanStr} 萬元（+${formatNumber(postGraceSurplusNtd)} 元/月）</strong>，但仍缺乏小水庫的還本緩衝。</li>`}
                   <li>• <strong>缺乏小水庫緩衝：</strong>因未提前準備儲蓄小水庫，屆時無法一次還清本金，也無額外資金可加碼大水庫。</li>
                 </ul>
               </div>
-              <div class="bg-white/90 rounded-xl p-3 border border-rose-300 flex items-center justify-between">
-                <span class="text-xs font-bold text-rose-900">寬限期到期後每月需自行硬貼：</span>
-                <strong class="text-lg font-extrabold text-rose-600">-${postGraceShortfallWanStr} 萬元 / 月</strong>
+              <div class="bg-white/90 rounded-xl p-3 border ${hasPostGraceShortfall ? 'border-rose-300' : 'border-emerald-300'} flex items-center justify-between">
+                <span class="text-xs font-bold ${hasPostGraceShortfall ? 'text-rose-900' : 'text-emerald-900'}">${hasPostGraceShortfall ? '寬限期到期後每月需自行硬貼：' : '寬限期到期後每月淨現金流：'}</span>
+                <strong class="text-lg font-extrabold ${hasPostGraceShortfall ? 'text-rose-600' : 'text-emerald-700'}">${hasPostGraceShortfall ? `-${postGraceShortfallWanStr}` : `+${postGraceSurplusWanStr}`} 萬元 / 月</strong>
               </div>
             </div>
           `;
@@ -4023,7 +4069,7 @@ const REAL_PRICE_DB = {
                   <span>為何建議從「單純領息」升級為「大小水庫雙引擎」？</span>
                 </div>
                 <p class="text-slate-700 leading-relaxed">
-                  目前您的輸入條件未包含儲蓄小水庫，雖然在寬限期前可月領 <strong>+${pureGraceNetCashflowWanStr} 萬</strong>，但寬限期到後將面臨每月 <strong>${postGraceLoanPayWanStr} 萬</strong> 的高額本息斷崖。若願意從寬限期的高額現金流中提撥建立「儲蓄小水庫（月存 ${smallSaveWanStr} 萬，您自己只需貼 ${selfSaveWanStr} 萬）」，${sim.exitHorizonYears} 年後就能多滾出 <strong>${formatNumber(sim.smallReservoirFinalValueWan)} 萬元</strong> 直接還清房貸！
+                  目前為不含儲蓄小水庫之檢視模式，${isPureGracePositive ? `雖然在寬限期內可月領 <strong>+${pureGraceAbsWanStr} 萬</strong>` : `寬限期內每月需先補貼 <strong>${pureGraceAbsWanStr} 萬</strong> 利息差額`}，且寬限期到後將面臨每月 <strong>${postGraceLoanPayWanStr} 萬</strong> 的高額本息斷崖。若願意同步配置「儲蓄小水庫（月存 ${smallSaveWanStr} 萬，您實際自存 ${selfSaveWanStr} 萬）」，第 ${sim.smallBaseYears} 年就能滾出 <strong>${formatNumber(sim.smallReservoirFinalValueWan)} 萬元</strong> 複利資產作為還本緩衝！
                 </p>
               </div>
               <button type="button" id="upgradeToReservoirBtn" class="shrink-0 px-3.5 py-2 rounded-xl bg-teal-700 hover:bg-teal-600 text-white font-extrabold text-xs shadow transition">
@@ -4068,7 +4114,7 @@ const REAL_PRICE_DB = {
               </div>
               <h4 class="text-base font-extrabold text-slate-900">硬著頭皮繳寬限期到期後的高額貸款（月付高達 ${postGraceLoanPayWanStr} 萬元）</h4>
               <p class="text-xs text-slate-600 leading-relaxed">
-                因為前 ${sim.exitHorizonYears} 年寬限期內沒有準備儲蓄小水庫，到期時名下無額外還本資金，銀行總貸款 <strong>${formatNumber(sim.targetPayoffLoanWan)} 萬元</strong> 必須在剩餘 <strong>${sim.remainingTenorAfterExit} 年</strong> 內本息均攤。每月應繳房貸將高達 <strong>${formatNumber(postGraceLoanPayNtd)} 元（${postGraceLoanPayWanStr} 萬/月）</strong>！即便拿活化資金的配息（+${bigIncomeWanStr} 萬/月）貼補，每月仍必須硬掏腰包倒貼 <strong>${postGraceShortfallWanStr} 萬元</strong>，或被迫逐月變賣投資本金來還房貸。
+                因為前 ${sim.exitHorizonYears} 年寬限期內沒有準備儲蓄小水庫，到期時名下無額外還本資金，銀行剩餘貸款 <strong>${formatNumber(sim.remainingLoanAtExitWan)} 萬元</strong> 必須在剩餘 <strong>${sim.remainingTenorAfterExit} 年</strong> 內本息均攤。每月應繳房貸將高達 <strong>${formatNumber(postGraceLoanPayNtd)} 元（${postGraceLoanPayWanStr} 萬/月）</strong>！${hasPostGraceShortfall ? `即便拿活化資金的配息（+${bigIncomeWanStr} 萬/月）貼補，每月仍必須硬掏腰包倒貼 <strong>${postGraceShortfallWanStr} 萬元</strong>，或被迫逐月變賣投資本金來還房貸。` : `雖活化配息（+${bigIncomeWanStr} 萬/月）可覆蓋本息，但因無小水庫緩衝，若遇利率調升或配息波動將立即承受現金流風險。`}
               </p>
             </div>
 
@@ -4083,12 +4129,12 @@ const REAL_PRICE_DB = {
                 <strong class="text-teal-700 font-extrabold">+${formatNumber(sim.bigReservoirMonthlyIncomeNtd)} 元 / 月 (+${bigIncomeWanStr}萬)</strong>
               </div>
               <div class="flex justify-between">
-                <span class="text-slate-500">每月仍須自行硬貼缺口：</span>
-                <strong class="text-rose-600 font-extrabold">-${formatNumber(postGraceShortfallNtd)} 元 / 月 (-${postGraceShortfallWanStr}萬)</strong>
+                <span class="text-slate-500">${hasPostGraceShortfall ? '每月仍須自行硬貼缺口：' : '配息抵扣本息後每月淨餘：'}</span>
+                <strong class="${hasPostGraceShortfall ? 'text-rose-600' : 'text-emerald-700'} font-extrabold">${hasPostGraceShortfall ? `-${formatNumber(postGraceShortfallNtd)} 元 / 月 (-${postGraceShortfallWanStr}萬)` : `+${formatNumber(postGraceSurplusNtd)} 元 / 月 (+${postGraceSurplusWanStr}萬)`}</strong>
               </div>
               <div class="flex justify-between pt-1 border-t border-slate-100">
-                <span class="text-slate-700 font-bold">後 ${sim.remainingTenorAfterExit} 年累計需倒貼現金：</span>
-                <strong class="text-rose-800 font-extrabold">約 ${formatNumber(Math.round((postGraceShortfallNtd * 12 * sim.remainingTenorAfterExit) / 10000))} 萬元</strong>
+                <span class="text-slate-700 font-bold">${hasPostGraceShortfall ? `後 ${sim.remainingTenorAfterExit} 年累計需倒貼現金：` : `後 ${sim.remainingTenorAfterExit} 年累計配息淨餘：`}</span>
+                <strong class="${hasPostGraceShortfall ? 'text-rose-800' : 'text-emerald-800'} font-extrabold">約 ${formatNumber(Math.round(((hasPostGraceShortfall ? postGraceShortfallNtd : postGraceSurplusNtd) * 12 * sim.remainingTenorAfterExit) / 10000))} 萬元</strong>
               </div>
             </div>
           </div>
@@ -4153,7 +4199,7 @@ const REAL_PRICE_DB = {
               <td class="py-2 px-2 text-right">${formatNumber(gPay)} 元</td>
               <td class="py-2 px-2 text-right text-teal-700">+${formatNumber(sim.bigReservoirMonthlyIncomeNtd)} 元</td>
               <td class="py-2 px-2.5 text-right font-bold ${releasedVsOrig >= 0 ? 'text-emerald-700' : 'text-amber-700'}">
-                僅需自存 ${(selfSaveRequired/10000).toFixed(1)}萬 (較原月付省 ${(releasedVsOrig/10000).toFixed(1)}萬)
+                ${selfSaveRequired > 0 ? `僅需自存 ${(selfSaveRequired/10000).toFixed(1)}萬` : `免自存 (+${(Math.abs(netAfterSave)/10000).toFixed(1)}萬)`}${appState.hasExistingLoan ? (releasedVsOrig >= 0 ? ` (較原月付省 ${(releasedVsOrig/10000).toFixed(1)}萬)` : ` (較原月付多存 ${(Math.abs(releasedVsOrig)/10000).toFixed(1)}萬)`) : ''}
               </td>
             </tr>
           `;
@@ -4166,7 +4212,7 @@ const REAL_PRICE_DB = {
               <td class="py-2 px-2 text-right">${formatNumber(gPay)} 元</td>
               <td class="py-2 px-2 text-right text-teal-700">+${formatNumber(sim.bigReservoirMonthlyIncomeNtd)} 元</td>
               <td class="py-2 px-2.5 text-right font-bold text-rose-700">
-                寬限內 +${(graceSurplus/10000).toFixed(1)}萬 / 寬限後倒貼 -${(postShortfall/10000).toFixed(1)}萬
+                寬限內 ${graceSurplus >= 0 ? '+' : '-'}${(Math.abs(graceSurplus)/10000).toFixed(1)}萬 / 寬限後${postShortfall > 0 ? `倒貼 -${(postShortfall/10000).toFixed(1)}萬` : `淨剩 +${(Math.abs(postShortfall)/10000).toFixed(1)}萬`}
               </td>
             </tr>
           `;
@@ -4182,7 +4228,7 @@ const REAL_PRICE_DB = {
         `
         : `
           <div class="font-bold text-rose-950">⚠️ @房產活化大師 無小水庫模式之風險檢核提醒：</div>
-          <div>1. <strong>寬限期前高額現金流（+${pureGraceNetCashflowWanStr} 萬/月）：</strong>因未提撥儲蓄小水庫，寬限期內大水庫配息（+${bigIncomeWanStr}萬）扣除房貸利息（${loanIntWanStr}萬）後每月可自由支配 <strong>+${pureGraceNetCashflowWanStr} 萬元</strong>。</div>
+          <div>1. <strong>${isPureGracePositive ? `寬限期前高額現金流（+${pureGraceAbsWanStr} 萬/月）` : `寬限期內利息補貼差額（-${pureGraceAbsWanStr} 萬/月）`}：</strong>因未提撥儲蓄小水庫，寬限期內大水庫配息（+${bigIncomeWanStr}萬）扣除房貸利息（${loanIntWanStr}萬）後，${isPureGracePositive ? `每月可自由支配 <strong>+${pureGraceAbsWanStr} 萬元</strong>` : `每月仍需自行補貼 <strong>-${pureGraceAbsWanStr} 萬元（-${formatNumber(Math.abs(pureGraceNetCashflowNtd))} 元）</strong>`}。</div>
           <div>2. <strong>寬限期到期本息斷崖（月繳暴增至 ${postGraceLoanPayWanStr} 萬）：</strong>第 ${sim.exitHorizonYears + 1} 年起，${formatNumber(sim.targetPayoffLoanWan)} 萬本金壓縮於後 ${sim.remainingTenorAfterExit} 年攤還，扣除配息後每月仍需自行倒貼 <strong>-${postGraceShortfallWanStr} 萬元</strong>。</div>
           <div>3. <strong>退場選擇受限：</strong>若未建立小水庫，屆時僅剩「硬著頭皮繳高額本息」或「賣掉房子償還貸款」兩個選項；強烈建議撥出部分現金流建立儲蓄小水庫以解鎖完美退場機制。</div>
         `;
@@ -4197,13 +4243,13 @@ const REAL_PRICE_DB = {
 - 房屋總估值：約 ${formatNumber(sim.valuationWan)} 萬元（銀行 ${(appState.bankLtv * 100).toFixed(0)}% 可貸總額 ${formatNumber(sim.maxLoanableWan)} 萬元）
 
 【2. 規劃前現況痛點 vs 規劃後大小水庫雙引擎精算】
-- 規劃前痛點：原房貸餘額 ${formatNumber(sim.origBalanceWan)} 萬元，每月需硬掏 ${origPayWanStr} 萬元（${formatNumber(sim.origMonthlyPay)} 元）繳給銀行，且高達 ${formatNumber(sim.lockedEquityWan)} 萬元房產淨值鎖死。
+- 規劃前痛點：${appState.hasExistingLoan ? `原房貸餘額 ${formatNumber(sim.origBalanceWan)} 萬元，每月需硬掏 ${origPayWanStr} 萬元（${formatNumber(sim.origMonthlyPay)} 元）繳給銀行，且` : `目前為無貸款房產，`}高達 ${formatNumber(sim.lockedEquityWan)} 萬元房產淨值鎖死。
 - 新銀行兩段式設定：總貸款 ${formatNumber(sim.totalNewLoanWan)} 萬元（轉貸 ${formatNumber(sim.t1.amountWan)} 萬 @${sim.t1.rate}% 寬限期 ${sim.t1.graceYears} 年 ＋ 增貸活化 ${formatNumber(sim.t2.amountWan)} 萬 @${sim.t2.rate}% 寬限期 ${sim.t2.graceYears} 年）。
 - 大小水庫精算結果：
   1. 大水庫（活化資金 ${formatNumber(sim.bigReservoirPrincipalWan)} 萬 @ ${appState.targetYieldPct}%）：每月產生純被動配息 +${bigIncomeWanStr} 萬元（+${formatNumber(sim.bigReservoirMonthlyIncomeNtd)} 元/月）。
   2. 寬限期房貸每月利息：-${loanIntWanStr} 萬元（-${formatNumber(sim.graceMonthlyInterestNtd)} 元/月）。
   3. 小水庫（依每個月存 ${sim.smallBaseMonthly} 萬，存 ${sim.smallBaseYears} 年 複利效果 ${formatNumber(sim.smallCompoundEffectWan)} 萬規律回推償還 ${formatNumber(sim.targetPayoffLoanWan)}萬總貸款）：每月需存 -${smallSaveWanStr} 萬元（-${formatNumber(sim.smallReservoirMonthlySaveNtd)} 元/月）。
-  4. 規劃後每月結算（現金流 ${bigIncomeWanStr}萬 - 貸款利息 ${loanIntWanStr}萬 - 小水庫儲蓄 ${smallSaveWanStr}萬）：客戶每個月只需要為自己存下 ${selfSaveWanStr} 萬元，相比規劃前月繳 ${origPayWanStr} 萬，有紀律地釋放了將近每個月 ${releasedWanStr} 萬元的現金流！
+  4. 規劃後每月結算（現金流 ${bigIncomeWanStr}萬 - 貸款利息 ${loanIntWanStr}萬 - 小水庫儲蓄 ${smallSaveWanStr}萬）：${sim.postPlanNetBalanceNtd < 0 ? `客戶每個月為自己存下 ${selfSaveWanStr} 萬元` : `配息全額覆蓋後每月還淨多出 +${(sim.clientMonthlySurplusNtd/10000).toFixed(1)} 萬元`}${appState.hasExistingLoan ? (isReleasedPositive ? `，相比規劃前月繳 ${origPayWanStr} 萬，有紀律地釋放了每月約 +${releasedAbsWanStr} 萬元的現金流！` : `（較原月繳 ${origPayWanStr} 萬每月多提撥 ${releasedAbsWanStr} 萬元存入自己的小水庫）。`) : `（無原房貸基準，穩健累積雙水庫資產）。`}
 
 【3. 第 ${sim.exitHorizonYears} 年${sim.graceMatchesExit ? "寬限期滿" : "小水庫期滿（銀行寬限 " + sim.maxGraceYears + " 年）"}・三大完美退場劇場】
 - 劇場 1（無債人生）：第 ${sim.exitHorizonYears} 年提領小水庫 ${formatNumber(sim.smallReservoirFinalValueWan)} 萬一次清償當下剩餘房貸 ${formatNumber(sim.remainingLoanAtExitWan)} 萬，恢復無債人生，保留 ${formatNumber(sim.theater1KeptAssetsWan)} 萬資產（大水庫 ${formatNumber(sim.bigReservoirPrincipalWan)} 萬持續領息${sim.theater1LeftoverCashWan > 0 ? "＋清償後餘額 " + formatNumber(sim.theater1LeftoverCashWan) + " 萬" : ""}）。
@@ -4221,7 +4267,7 @@ const REAL_PRICE_DB = {
 
 【2. 客戶初步規劃想法（未配置儲蓄小水庫）之現金流與風險精算】
 - 客戶輸入條件式：${userPlan}
-- 寬限期到期之前的高額現金流（前 ${sim.exitHorizonYears} 年）：活化本金 ${formatNumber(sim.bigReservoirPrincipalWan)} 萬（@${appState.targetYieldPct}%）每月產出 +${bigIncomeWanStr} 萬元，扣除寬限期每月房貸利息 ${loanIntWanStr} 萬元後，每月可自由支配 +${pureGraceNetCashflowWanStr} 萬元（+${formatNumber(pureGraceNetCashflowNtd)} 元/月），且免繳原房貸 ${origPayWanStr} 萬元。
+- 寬限期到期之前的現金流狀態（前 ${sim.exitHorizonYears} 年）：活化本金 ${formatNumber(sim.bigReservoirPrincipalWan)} 萬（@${appState.targetYieldPct}%）每月產出 +${bigIncomeWanStr} 萬元，扣除寬限期每月房貸利息 ${loanIntWanStr} 萬元後，${isPureGracePositive ? `每月可自由支配 +${pureGraceAbsWanStr} 萬元（+${formatNumber(pureGraceNetCashflowNtd)} 元/月）${appState.hasExistingLoan ? `，且免繳原房貸 ${origPayWanStr} 萬元` : ''}` : `每月需自行補貼利息差額 -${pureGraceAbsWanStr} 萬元（-${formatNumber(Math.abs(pureGraceNetCashflowNtd))} 元/月）${appState.hasExistingLoan && graceVsOrigImproveNtd > 0 ? `，較原房貸 ${origPayWanStr} 萬元省下 ${graceVsOrigImproveWanStr} 萬元/月` : ''}`}。
 - 寬限期到期的重大風險（第 ${sim.exitHorizonYears + 1} 年起）：因未建立儲蓄小水庫，${formatNumber(sim.targetPayoffLoanWan)} 萬元本金須於剩餘 ${sim.remainingTenorAfterExit} 年攤還，每月應繳本息暴增至 ${postGraceLoanPayWanStr} 萬元（${formatNumber(postGraceLoanPayNtd)} 元/月），扣除配息後每月仍須自行硬貼 -${postGraceShortfallWanStr} 萬元！
 
 【3. 缺乏小水庫下僅剩的 2 個退場選項】
@@ -4435,7 +4481,7 @@ ${stageTableMd}
 
 ### P17｜核心價值總結 ＆ 行動呼籲頁
 - **視覺呈現**：中央精緻香檳金指南針羅盤（把死資產變活水，把財務壓力變人生選擇權）＋底部三張毛玻璃卡：
-  1. **現在減壓**：每月實質負擔降至 **${formatNumber(sim.clientMonthlySelfSaveNtd)} 元**（釋放 **+${formatNumber(monthlyReductionNtd)} 元/月**）
+  1. **現在配置**：每月實質${sim.postPlanNetBalanceNtd < 0 ? `為自己存下 **${formatNumber(sim.clientMonthlySelfSaveNtd)} 元**` : `淨多出 **+${formatNumber(sim.clientMonthlySurplusNtd)} 元**`}${appState.hasExistingLoan ? (monthlyReductionNtd >= 0 ? `（較原月繳釋放 **+${formatNumber(monthlyReductionNtd)} 元/月**）` : `（較原月繳多存 **${formatNumber(Math.abs(monthlyReductionNtd))} 元/月** 進小水庫）`) : '（無原房貸資產活化）'}
   2. **未來自由**：${sim.exitHorizonYears} 年後手握三條退場選擇，進可攻退可守
   3. **終極防護**：三大稅務防護網就位，資產無損傳承
 - **行動呼籲（CTA）**：「準備好啟動您的專屬財務時光機了嗎？下一步，我們將針對大水庫的配息標的與小水庫的載體細節進行專屬配置。」`;
@@ -4459,8 +4505,8 @@ ${stageTableMd}
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 ${stageTableMd}
 
-### P5｜階段一優勢：寬限期內每月淨領高額正現金流（Hero KPI 特寫）
-- 大水庫月配息 **+${formatNumber(sim.bigReservoirMonthlyIncomeNtd)} 元** － 寬限期月息 **${formatNumber(sim.graceMonthlyInterestNtd)} 元** ＝ **每月自由支配 +${formatNumber(pureGraceNetCashflowNtd)} 元**（較原月繳 -${formatNumber(sim.origMonthlyPay)} 元來回改善 **+${formatNumber(sim.totalMonthlyNetBoostGrace)} 元/月**）。
+### P5｜階段一檢視：寬限期內每月現金流精算（Hero KPI 特寫）
+- 大水庫月配息 **+${formatNumber(sim.bigReservoirMonthlyIncomeNtd)} 元** － 寬限期月息 **${formatNumber(sim.graceMonthlyInterestNtd)} 元** ＝ **${isPureGracePositive ? `每月自由支配 +${formatNumber(pureGraceNetCashflowNtd)} 元` : `每月需補貼利息差額 -${formatNumber(Math.abs(pureGraceNetCashflowNtd))} 元`}**（較原月繳 -${formatNumber(sim.origMonthlyPay)} 元${graceVsOrigImproveNtd >= 0 ? `每月減壓 **+${formatNumber(graceVsOrigImproveNtd)} 元/月**` : `每月多支出 **${formatNumber(Math.abs(graceVsOrigImproveNtd))} 元/月**`}）。
 
 ### P6｜⚠️ 階段二風險警示：寬限期滿後的本息斷崖（前後天平／階梯對比圖）
 - 第 ${sim.exitHorizonYears + 1} 年起，${formatNumber(sim.targetPayoffLoanWan)} 萬本金壓縮於後 ${sim.remainingTenorAfterExit} 年攤還，月繳瞬間暴增至 **${formatNumber(postGraceLoanPayNtd)} 元 / 月**！扣除配息後，**每月仍須自行倒貼 -${formatNumber(postGraceShortfallNtd)} 元**！
@@ -4510,17 +4556,17 @@ ${slidesOutlineBody}`;
 二、核心架構：兩段式分流與「大小水庫」雙引擎
 「我們透過新銀行的兩段式方案，把可貸額度規劃到 ${formatNumber(sim.totalNewLoanWan)} 萬元（轉貸 ${formatNumber(sim.t1.amountWan)} 萬 @${sim.t1.rate}%、增貸 ${formatNumber(sim.t2.amountWan)} 萬 @${sim.t2.rate}%）。${stageDescLine}這筆錢會做一個很乾淨的分流：${sim.t1.amountWan > 0 ? `第一段 ${formatNumber(sim.t1.amountWan)} 萬直接幫您把舊房貸結清；` : ""}多出來的 ${formatNumber(sim.bigReservoirPrincipalWan)} 萬，就是您的『大水庫』。我們將這 ${formatNumber(sim.bigReservoirPrincipalWan)} 萬配置在年化約 ${appState.targetYieldPct.toFixed(1)}% 的穩健配息工具裡，它每個月就會穩定幫您流進 +${formatNumber(sim.bigReservoirMonthlyIncomeNtd)} 元（約 +${bigIncomeWanStr} 萬）的被動現金流。」
 
-三、客戶最有感的對比：月存 ${selfSaveWanStr} 萬，釋放近 ${releasedWanStr} 萬自由現金流
-「您可能會問：那 ${formatNumber(sim.totalNewLoanWan)} 萬的房貸每個月要繳多少？寬限期內只繳利息，首期每個月是 ${formatNumber(sim.graceMonthlyInterestNtd)} 元（約 ${loanIntWanStr} 萬）。大水庫每個月給您 ${bigIncomeWanStr} 萬，扣掉銀行利息 ${loanIntWanStr} 萬後，還倒賺 ${((sim.bigReservoirMonthlyIncomeNtd - sim.graceMonthlyInterestNtd)/10000).toFixed(1)} 萬！
+三、客戶最有感的對比：${sim.postPlanNetBalanceNtd < 0 ? `月存 ${selfSaveWanStr} 萬` : `免自存且淨多出 +${(sim.clientMonthlySurplusNtd/10000).toFixed(1)} 萬`}${appState.hasExistingLoan ? (isReleasedPositive ? `，釋放約 ${releasedAbsWanStr} 萬自由現金流` : `，將資金轉入自己的小水庫累積複利`) : '，把沉睡淨值轉為雙水庫活水'}
+「您可能會問：那 ${formatNumber(sim.totalNewLoanWan)} 萬的房貸每個月要繳多少？寬限期內只繳利息，首期每個月是 ${formatNumber(sim.graceMonthlyInterestNtd)} 元（約 ${loanIntWanStr} 萬）。大水庫每個月給您 ${bigIncomeWanStr} 萬，${isPureGracePositive ? `扣掉銀行利息 ${loanIntWanStr} 萬後，還倒賺 +${pureGraceAbsWanStr} 萬！` : `已經先幫您抵掉大部分的銀行利息 ${loanIntWanStr} 萬，利息差額只剩 ${pureGraceAbsWanStr} 萬！`}
 
 為了讓您 ${sim.exitHorizonYears} 年後完全沒有還款壓力，我們同時開一個『小水庫』：按照每個月存 ${sim.smallBaseMonthly} 萬、存 ${sim.smallBaseYears} 年複利效果 ${formatNumber(sim.smallCompoundEffectWan)} 萬的規律，要還清未來 ${formatNumber(sim.targetPayoffLoanWan)} 萬總負債，每個月需要存 ${formatNumber(sim.smallReservoirMonthlySaveNtd)} 元（約 ${smallSaveWanStr} 萬）。重點來了——剛才大水庫付完利息剩下的錢，全部直接幫您灌進小水庫，所以您每個月實際上${sim.postPlanNetBalanceNtd < 0 ? `只需要再為自己補存大約 ${formatNumber(sim.clientMonthlySelfSaveNtd)} 元（約 ${selfSaveWanStr} 萬）` : `完全不用貼錢，每月還淨多出 +${formatNumber(sim.clientMonthlySurplusNtd)} 元`}！
 
-您算一下這個前後差別：${appState.hasExistingLoan ? `原本您每個月要繳 ${origPayWanStr} 萬（${formatNumber(sim.origMonthlyPay)} 元）給銀行，這筆錢繳出去就沒了；規劃之後，您每個月只需要為自己存下 ${selfSaveWanStr} 萬，等於每個月多釋放了將近 ${formatNumber(sim.releasedMonthlyCashflowNtd)} 元（約 ${releasedWanStr} 萬）的自由現金流` : `規劃之後每個月只需存下 ${selfSaveWanStr} 萬`}，而且這筆錢是存進您自己的小水庫，${sim.exitHorizonYears} 年後會滾成 ${formatNumber(sim.smallReservoirFinalValueWan)} 萬元！」
+您算一下這個前後差別：${appState.hasExistingLoan ? (isReleasedPositive ? `原本您每個月要繳 ${origPayWanStr} 萬（${formatNumber(sim.origMonthlyPay)} 元）給銀行，這筆錢繳出去就沒了；規劃之後，您每個月只需要為自己存下 ${selfSaveWanStr} 萬，等於每個月多釋放了約 ${formatNumber(sim.releasedMonthlyCashflowNtd)} 元（約 ${releasedAbsWanStr} 萬）的自由現金流` : `原本您每個月要繳 ${origPayWanStr} 萬（${formatNumber(sim.origMonthlyPay)} 元）給銀行，規劃之後您每個月為自己存下 ${selfSaveWanStr} 萬（雖然比原本多提撥約 ${releasedAbsWanStr} 萬，但這筆錢是存進您自己的複利帳戶而不是白白給銀行）`) : `規劃之後您每個月只需為自己存下 ${selfSaveWanStr} 萬`}，第 ${sim.exitHorizonYears} 年會滾成 ${formatNumber(sim.smallReservoirFinalValueWan)} 萬元！」
 
 四、化解最大焦慮：第 ${sim.exitHorizonYears} 年${sim.graceMatchesExit ? "寬限期滿" : "小水庫期滿結算"}的「三大完美退場劇本」
 「很多人聽到這裡會擔心：『那未來進入本息攤還怎麼辦？』${sim.graceMatchesExit ? `一般人面對第 ${sim.exitHorizonYears} 年寬限期結束後的本息攤還（約 ${formatNumber(sim.theater2PostGraceLoanPayNtd)} 元/月）會焦慮` : `這件案子銀行寬限期在第 ${sim.maxGraceYears} 年滿、第 ${sim.maxGraceYears + 1} 年起就已經開始攤還本金，到第 ${sim.exitHorizonYears} 年小水庫期滿時，房貸餘額也只剩約 ${formatNumber(sim.remainingLoanAtExitWan)} 萬元`}，而屆時您手上是握著 ${formatNumber(sim.smallReservoirFinalValueWan)} 萬（小水庫）＋ ${formatNumber(sim.bigReservoirPrincipalWan)} 萬（大水庫）＝ 合計 ${formatNumber(sim.theater2CombinedBigReservoirWan)} 萬元的龐大資產，您可以從容挑選以下三個劇本：
 1. 劇本一（無債一身輕）：直接把小水庫的 ${formatNumber(sim.smallReservoirFinalValueWan)} 萬提領出來一次清償銀行當下剩餘房貸 ${formatNumber(sim.remainingLoanAtExitWan)} 萬，從此零負債${sim.theater1LeftoverCashWan > 0 ? `（清償後還多留 +${formatNumber(sim.theater1LeftoverCashWan)} 萬現金）` : ""}，名下留著一間無貸款房子，大水庫 ${formatNumber(sim.bigReservoirPrincipalWan)} 萬繼續每個月幫您領 +${formatNumber(sim.bigReservoirMonthlyIncomeNtd)} 元退休零用錢。
-2. 劇本二（資產最大化）：不急著還銀行，把小水庫 ${formatNumber(sim.smallReservoirFinalValueWan)} 萬直接加碼併入大水庫，總本金擴大到 ${formatNumber(sim.theater2CombinedBigReservoirWan)} 萬，每個月配息立刻跳升到 +${formatNumber(sim.theater2BoostedMonthlyIncomeNtd)} 元，拿來付後 ${sim.remainingTenorAfterExit} 年的本息攤還（約 ${formatNumber(sim.theater2PostGraceLoanPayNtd)} 元/月）綽綽有餘，每個月還${sim.theater2MonthlyNetSurplusNtd >= 0 ? `倒賺 +${formatNumber(sim.theater2MonthlyNetSurplusNtd)} 元` : `僅補貼 ${formatNumber(Math.abs(sim.theater2MonthlyNetSurplusNtd))} 元`}！${sim.maxLoanYears} 年期滿後，無債房產跟 ${formatNumber(sim.theater2CombinedBigReservoirWan)} 萬現金資產全部歸您。
+2. 劇本二（資產最大化）：不急著還銀行，把小水庫 ${formatNumber(sim.smallReservoirFinalValueWan)} 萬直接加碼併入大水庫，總本金擴大到 ${formatNumber(sim.theater2CombinedBigReservoirWan)} 萬，每個月配息立刻跳升到 +${formatNumber(sim.theater2BoostedMonthlyIncomeNtd)} 元，拿來支應後 ${sim.remainingTenorAfterExit} 年的本息攤還（約 ${formatNumber(sim.theater2PostGraceLoanPayNtd)} 元/月）${sim.theater2MonthlyNetSurplusNtd >= 0 ? `綽綽有餘，每個月還倒賺 +${formatNumber(sim.theater2MonthlyNetSurplusNtd)} 元` : `能大幅減輕還款壓力，每個月僅需補貼 ${formatNumber(Math.abs(sim.theater2MonthlyNetSurplusNtd))} 元`}！${sim.maxLoanYears} 年期滿後，無債房產跟 ${formatNumber(sim.theater2CombinedBigReservoirWan)} 萬現金資產全部歸您。
 3. 劇本三（獲利了結轉身）：到時候如果想換屋或退休，把房子賣掉（預估增值後約 ${formatNumber(sim.projected20YrPropertyValueWan)} 萬）清償房貸，淨拿約 +${formatNumber(sim.netSaleProceedsAfterLoanPayoffWan)} 萬售屋現金，加上完全沒動用的大小水庫 ${formatNumber(sim.theater2CombinedBigReservoirWan)} 萬，手握 ${formatNumber(sim.theater3TotalLiquidWealthWan)} 萬元總資產華麗退場。」
 
 五、現場常見疑問・一句話換框回應（NLP 備忘）
@@ -4533,8 +4579,8 @@ ${slidesOutlineBody}`;
 一、開場破冰：點出「死資產」與「現金流釋放」
 「${clientCallName}，您這間位於${appState.city}${appState.district} ${appState.areaPing} 坪的房子，實價登錄近三年估值約 ${formatNumber(sim.valuationWan)} 萬元。透過新銀行轉增貸規劃 ${formatNumber(sim.totalNewLoanWan)} 萬元，扣掉原本房貸 ${formatNumber(sim.origBalanceWan)} 萬後，可以釋放出 ${formatNumber(sim.bigReservoirPrincipalWan)} 萬元的流動資金。${stageDescLine}」
 
-二、寬限期到期之前的高額現金流優勢（前 ${sim.exitHorizonYears} 年）
-「如果我們像您目前設定的，先不另外提撥儲蓄小水庫，而是將 ${formatNumber(sim.bigReservoirPrincipalWan)} 萬直接投入年化約 ${appState.targetYieldPct.toFixed(1)}% 的配息工具，每個月可產出 +${formatNumber(sim.bigReservoirMonthlyIncomeNtd)} 元（約 +${bigIncomeWanStr} 萬）的被動收入；扣除寬限期每月房貸利息 ${formatNumber(sim.graceMonthlyInterestNtd)} 元（約 ${loanIntWanStr} 萬）後，每個月可自由支配的淨現金流高達 +${formatNumber(pureGraceNetCashflowNtd)} 元（約 +${pureGraceNetCashflowWanStr} 萬）！相較於原本每月要繳 ${origPayWanStr} 萬給銀行，等於寬限期內每月來回多出 +${((sim.origMonthlyPay + pureGraceNetCashflowNtd)/10000).toFixed(1)} 萬元的生活餘裕。」
+二、寬限期到期之前的現金流狀態（前 ${sim.exitHorizonYears} 年）
+「如果我們先不另外提撥儲蓄小水庫，而是將 ${formatNumber(sim.bigReservoirPrincipalWan)} 萬直接投入年化約 ${appState.targetYieldPct.toFixed(1)}% 的配息工具，每個月可產出 +${formatNumber(sim.bigReservoirMonthlyIncomeNtd)} 元（約 +${bigIncomeWanStr} 萬）的被動收入；抵扣寬限期每月房貸利息 ${formatNumber(sim.graceMonthlyInterestNtd)} 元（約 ${loanIntWanStr} 萬）後，${isPureGracePositive ? `每個月可自由支配的淨現金流高達 +${formatNumber(pureGraceNetCashflowNtd)} 元（約 +${pureGraceAbsWanStr} 萬）！` : `每個月只需要自己補貼利息差額 ${formatNumber(Math.abs(pureGraceNetCashflowNtd))} 元（約 ${pureGraceAbsWanStr} 萬）。`}${appState.hasExistingLoan ? (graceVsOrigImproveNtd >= 0 ? `相較於原本每月要繳 ${origPayWanStr} 萬給銀行，等於寬限期內每個月幫您省下了 +${graceVsOrigImproveWanStr} 萬元的現金流壓力。` : `相較於原本每月繳 ${origPayWanStr} 萬，寬限期每月會多支出 ${graceVsOrigImproveWanStr} 萬元，需要特別留意現金流承擔能力。`) : ''}」
 
 三、坦誠揭露寬限期到期的重大風險（第 ${sim.exitHorizonYears + 1} 年起）
 「不過身為您的顧問，我一定要把話講在前面：因為我們前 ${sim.exitHorizonYears} 年沒有把多出來的現金流存進『儲蓄小水庫』，第 ${sim.exitHorizonYears + 1} 年寬限期一結束，${formatNumber(sim.targetPayoffLoanWan)} 萬本金必須在剩餘 ${sim.remainingTenorAfterExit} 年內攤還，每月應繳本息會瞬間跳升到 ${formatNumber(postGraceLoanPayNtd)} 元（約 ${postGraceLoanPayWanStr} 萬/月）！就算把配息全部貼上去，每個月仍會出現 -${formatNumber(postGraceShortfallNtd)} 元（-${postGraceShortfallWanStr} 萬）的現金流缺口。」
@@ -4545,7 +4591,7 @@ ${slidesOutlineBody}`;
 2. 選項二（賣掉房子清償負債）：如果不想承受高額月付，就只能把房子賣掉（預估市值約 ${formatNumber(sim.projected20YrPropertyValueWan)} 萬）還清 ${formatNumber(sim.targetPayoffLoanWan)} 萬貸款，雖然可拿回售屋餘款與本金，但就會失去這間房子。」
 
 五、@房產活化大師 升級建議（一句話引導）
-「所以 ${clientCallName}，我們只要從現在寬限期每個月多出來的 +${pureGraceNetCashflowWanStr} 萬裡面，有紀律地分流建立一個『儲蓄小水庫』（月存 ${smallSaveWanStr} 萬，您自己其實只需補貼 ${selfSaveWanStr} 萬，還是比原本月繳 ${origPayWanStr} 萬輕鬆！），${sim.exitHorizonYears} 年後就能多滾出 ${formatNumber(sim.smallReservoirFinalValueWan)} 萬元直接還清房貸或加碼放大，徹底把未來的風險變成您的選擇權！」`;
+「所以 ${clientCallName}，${isPureGracePositive ? `我們只要從現在寬限期每個月多出來的 +${pureGraceAbsWanStr} 萬裡面，有紀律地分流建立一個『儲蓄小水庫』` : `我們可以在寬限期同步規劃一個『儲蓄小水庫』`}（月存 ${smallSaveWanStr} 萬，您自己實際補貼 ${selfSaveWanStr} 萬${appState.hasExistingLoan && sim.releasedMonthlyCashflowNtd > 0 ? `，還是比原本月繳 ${origPayWanStr} 萬輕鬆！` : ''}），第 ${sim.smallBaseYears} 年就能多滾出 ${formatNumber(sim.smallReservoirFinalValueWan)} 萬元直接還清房貸或加碼放大，徹底把未來的風險變成您的選擇權！」`;
 
       // Sync bottom two-tab UI and textarea content
       const bottomTabScriptBtn = document.getElementById("bottomTabScriptBtn");
