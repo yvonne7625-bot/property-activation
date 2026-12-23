@@ -633,23 +633,69 @@
                     <span>積極成長 (10.0%+)</span>
                   </div>
                 </div>
-                <div>
-                  <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
-                    <label for="smallReservoirMultInput">💧 小水庫複利規律（可自由變更參數）：</label>
-                    <span id="smallReservoirBadge" class="text-indigo-700 font-bold">每個月存1萬，存20年 複利效果 360萬</span>
+                <div class="space-y-2">
+                  <div class="flex flex-wrap items-center justify-between gap-1.5">
+                    <span class="text-xs font-semibold text-slate-700">💧 小水庫方案選擇（存入年期與結算年期分離計算）：</span>
+                    <span id="smallReservoirBadge" class="text-[11px] text-indigo-700 font-bold">穩健長存型｜月存1萬・存20年・第20年約360萬</span>
                   </div>
-                  <div class="flex flex-wrap items-center gap-1.5">
-                    <span class="text-xs text-slate-600">每個月存</span>
-                    <input id="smallBaseMonthlyInput" type="number" min="0.1" max="100" step="0.5" value="1" class="w-14 rounded-lg border border-indigo-300 px-2 py-1 text-xs font-bold text-indigo-900 bg-white text-center" />
-                    <span class="text-xs text-slate-600">萬，存</span>
-                    <input id="smallBaseYearsInput" type="number" min="1" max="50" step="1" value="20" class="w-14 rounded-lg border border-indigo-300 px-2 py-1 text-xs font-bold text-indigo-900 bg-white text-center" />
-                    <span class="text-xs font-bold text-indigo-700">年 複利效果</span>
-                    <input id="smallReservoirMultInput" type="number" min="10" max="10000" step="10" value="360" class="w-20 rounded-lg border border-indigo-300 px-2 py-1 text-xs font-bold text-indigo-900 bg-white text-center" />
-                    <span class="text-xs text-slate-600">萬</span>
-                    <span class="text-[11px] text-teal-700 font-semibold ml-auto" id="smallReservoirRequiredLabel">回推月存 7.8 萬</span>
+                  <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-slate-100 border border-slate-200">
+                    <button type="button" id="smallPlanSteadyBtn" class="px-2 py-1.5 rounded-lg text-[11px] font-extrabold bg-indigo-600 text-white shadow-sm transition">
+                      穩健長存型
+                    </button>
+                    <button type="button" id="smallPlanShortBtn" class="px-2 py-1.5 rounded-lg text-[11px] font-bold text-slate-600 hover:text-slate-900 transition">
+                      短存高效型
+                    </button>
+                    <button type="button" id="smallPlanDcaBtn" class="px-2 py-1.5 rounded-lg text-[11px] font-bold text-slate-600 hover:text-slate-900 transition">
+                      動態定期定額
+                    </button>
                   </div>
-                  <div class="flex items-center justify-between text-[11px] text-slate-400 mt-1">
-                    <span id="smallFormulaHintText">回推規律：總貸款額 ÷ 360 複利效果 每月小水庫儲蓄額</span>
+
+                  <!-- 方案 1 & 2：規律比例回推（穩健長存型 / 短存高效型） -->
+                  <div id="smallRuleInputsBox" class="space-y-1.5 bg-indigo-50/60 border border-indigo-200 rounded-xl p-2.5">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span class="text-xs text-slate-600">每個月存</span>
+                      <input id="smallBaseMonthlyInput" type="number" min="0.1" max="100" step="0.1" value="1" class="w-14 rounded-lg border border-indigo-300 px-1.5 py-1 text-xs font-bold text-indigo-900 bg-white text-center" />
+                      <span class="text-xs text-slate-600">萬，存</span>
+                      <input id="smallBaseYearsInput" type="number" min="1" max="50" step="1" value="20" class="w-12 rounded-lg border border-indigo-300 px-1.5 py-1 text-xs font-bold text-indigo-900 bg-white text-center" />
+                      <span class="text-xs text-slate-600">年停繳，至第</span>
+                      <input id="smallTargetYearsInput" type="number" min="1" max="50" step="1" value="20" class="w-12 rounded-lg border border-indigo-300 px-1.5 py-1 text-xs font-bold text-indigo-900 bg-white text-center" />
+                      <span class="text-xs font-bold text-indigo-700">年 複利效果</span>
+                      <input id="smallReservoirMultInput" type="number" min="10" max="10000" step="10" value="360" class="w-16 rounded-lg border border-indigo-300 px-1.5 py-1 text-xs font-bold text-indigo-900 bg-white text-center" />
+                      <span class="text-xs text-slate-600">萬</span>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] pt-0.5">
+                      <span id="smallFormulaHintText" class="text-slate-500">回推規律：總貸款額 ÷ (360萬 ÷ 1萬)</span>
+                      <span class="text-teal-700 font-extrabold" id="smallReservoirRequiredLabel">回推月存 7.8 萬</span>
+                    </div>
+                  </div>
+
+                  <!-- 方案 3：動態定期定額（不保證結果） -->
+                  <div id="smallDcaInputsBox" class="hidden space-y-2 bg-amber-50/70 border border-amber-300 rounded-xl p-2.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <div class="inline-flex rounded-lg bg-white p-0.5 border border-amber-300 text-[11px]">
+                        <button type="button" id="smallDcaModeReverseBtn" class="px-2 py-0.5 rounded font-bold bg-amber-600 text-white">依目標反推月存</button>
+                        <button type="button" id="smallDcaModeForwardBtn" class="px-2 py-0.5 rounded font-bold text-amber-800">自訂月存算終值</button>
+                      </div>
+                      <span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-300 text-[10px] font-extrabold">市場波動・不保證結果</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                      <span id="smallDcaMonthlyWrap" class="hidden items-center gap-1">
+                        <span class="text-slate-600">月存</span>
+                        <input id="smallDcaMonthlyInput" type="number" min="0.1" max="500" step="0.5" value="3" class="w-14 rounded-lg border border-amber-300 px-1.5 py-1 text-xs font-bold text-amber-950 bg-white text-center" />
+                        <span class="text-slate-600">萬，</span>
+                      </span>
+                      <span class="text-slate-600">存</span>
+                      <input id="smallDcaSaveYearsInput" type="number" min="1" max="50" step="1" value="20" class="w-12 rounded-lg border border-amber-300 px-1.5 py-1 text-xs font-bold text-amber-950 bg-white text-center" />
+                      <span class="text-slate-600">年，滾存至第</span>
+                      <input id="smallDcaTargetYearsInput" type="number" min="1" max="50" step="1" value="20" class="w-12 rounded-lg border border-amber-300 px-1.5 py-1 text-xs font-bold text-amber-950 bg-white text-center" />
+                      <span class="text-slate-600">年，預期年化</span>
+                      <input id="smallDcaRateInput" type="number" min="0" max="25" step="0.5" value="6" class="w-14 rounded-lg border border-amber-300 px-1.5 py-1 text-xs font-bold text-amber-950 bg-white text-center" />
+                      <span class="text-slate-600">%</span>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] pt-0.5">
+                      <span id="smallDcaHintText" class="text-amber-900 font-medium">※ 依假設報酬率複利試算，不保證獲利或保本</span>
+                      <span id="smallDcaResultLabel" class="text-amber-800 font-extrabold">預估月存 6.1 萬</span>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -944,9 +990,6 @@
           </div>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <button type="button" id="launchSlideHelperBtn" class="px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 via-purple-600 to-amber-600 hover:from-indigo-500 hover:to-amber-500 text-white text-xs sm:text-sm font-extrabold shadow-md hover:shadow-lg transition flex items-center gap-1.5">
-            <span>📊 交給 @簡報助手 產生可編輯 PPTX 簡報</span>
-          </button>
           <button type="button" id="copyMasterPromptBtn" class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs sm:text-sm font-bold shadow transition">
             📋 複製 @房產活化大師 完整規劃指令與報告
           </button>
@@ -1175,119 +1218,32 @@
         </div>
       </div>
 
-      <!-- SECTION 5: 升息壓力測試與 @簡報助手 快速連動區 -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div class="lg:col-span-7 bg-white rounded-2xl p-5 border border-slate-200 card-shadow space-y-4">
-          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-            <div class="flex items-center gap-2">
-              <span class="w-2.5 h-6 bg-amber-500 rounded-full"></span>
-              <h3 class="font-bold text-base text-slate-900">五、利率波動壓力測試與 @房產活化大師 審查檢核</h3>
-            </div>
-            <span class="text-xs font-semibold text-amber-800 bg-amber-50 px-2.5 py-1 rounded-lg">風險控管檢核</span>
+      <!-- SECTION 5: 升息壓力測試與 @房產活化大師 審查檢核 -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 card-shadow space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-6 bg-amber-500 rounded-full"></span>
+            <h3 class="font-bold text-base text-slate-900">五、利率波動壓力測試與 @房產活化大師 審查檢核</h3>
           </div>
-
-          <div class="overflow-x-auto">
-            <table class="w-full text-xs text-left border-collapse">
-              <thead>
-                <tr class="bg-slate-100 text-slate-600 border-b border-slate-200">
-                  <th class="py-2 px-2.5 font-bold">壓力測試情境</th>
-                  <th class="py-2 px-2 font-bold text-right">寬限內月繳利息</th>
-                  <th class="py-2 px-2 font-bold text-right">大水庫月配息</th>
-                  <th class="py-2 px-2.5 font-bold text-right">每月自付儲蓄額(含小水庫)</th>
-                </tr>
-              </thead>
-              <tbody id="masterStressTestBody" class="divide-y divide-slate-200">
-              </tbody>
-            </table>
-          </div>
-
-          <div id="masterActionChecklist" class="bg-amber-50/70 rounded-xl p-3.5 border border-amber-200 text-xs text-slate-700 space-y-1.5">
-          </div>
+          <span class="text-xs font-semibold text-amber-800 bg-amber-50 px-2.5 py-1 rounded-lg">風險控管檢核</span>
         </div>
 
-        <!-- @簡報助手 PPTX Generation Card -->
-        <div class="lg:col-span-5 bg-gradient-to-br from-indigo-950 via-slate-900 to-purple-950 text-white rounded-2xl p-5 border border-indigo-500/30 card-shadow flex flex-col justify-between space-y-4">
-          <div class="space-y-2.5">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold bg-amber-400 text-slate-950 px-2.5 py-0.5 rounded-full">技能連動：@簡報助手</span>
-              <span class="text-xs text-indigo-200">16:9 可編輯 PPTX</span>
-            </div>
-            <h3 class="text-base sm:text-lg font-extrabold text-white">將本案規劃結果交給 @簡報助手 產出專業可編輯 PPTX 簡報</h3>
-            <p class="text-xs text-slate-300 leading-relaxed">
-              已為您將本案「實價登錄近三年行情、原房貸痛點、大小水庫月存精算（規劃前 vs 規劃後現金流對比）、以及期滿退場劇場模擬」結構化為頂級顧問簡報大綱。
-            </p>
-            <div class="bg-white/10 rounded-xl p-3 border border-white/15 text-xs space-y-1 text-indigo-100">
-              <div class="font-bold text-amber-300">📑 簡報自動涵蓋章節：</div>
-              <div>• P1-P2：房屋實價登錄鑑價＆當下財務痛點診斷</div>
-              <div>• P3-P4：@房產活化大師 大小水庫雙引擎＆規劃前後現金流對比</div>
-              <div>• P5-P7：20年後完美退場機制（劇場1無債、劇場2資產倍增、劇場3售屋）</div>
-              <div>• P8：執行時程與風險防禦總結</div>
-            </div>
-          </div>
-
-          <div class="space-y-2 pt-2">
-            <button type="button" id="openSlideModalBottomBtn" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-amber-400 via-amber-500 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg transition flex items-center justify-center gap-2">
-              <span>📊 啟動 @簡報助手 產生可編輯 PPTX 簡報</span>
-            </button>
-          </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-100 text-slate-600 border-b border-slate-200">
+                <th class="py-2 px-2.5 font-bold">壓力測試情境</th>
+                <th class="py-2 px-2 font-bold text-right">寬限內月繳利息</th>
+                <th class="py-2 px-2 font-bold text-right">大水庫月配息</th>
+                <th class="py-2 px-2.5 font-bold text-right">每月自付儲蓄額(含小水庫)</th>
+              </tr>
+            </thead>
+            <tbody id="masterStressTestBody" class="divide-y divide-slate-200">
+            </tbody>
+          </table>
         </div>
-      </div>
 
-      <!-- MODAL: @簡報助手 ＆ Canva/Gamma 跨平台旗艦簡報指令中樞 -->
-      <div id="slideHelperModal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4 no-print">
-        <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[92vh] overflow-y-auto border border-slate-200 shadow-2xl p-6 space-y-4">
-          <div class="flex items-center justify-between border-b border-slate-200 pb-3">
-            <div class="flex items-center gap-2.5">
-              <span class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-amber-500 text-white font-extrabold flex items-center justify-center text-sm shadow">PPTX</span>
-              <div>
-                <h3 class="text-base sm:text-lg font-extrabold text-slate-900">旗艦顧問簡報指令中樞｜@簡報助手 ＆ Canva / Gamma 跨平台版</h3>
-                <p class="text-xs text-slate-500">結合 5 大視覺說服規範（清晰表格・生動流程圖・情境背景・Hero大數字・前後對比）與客戶動態風格引擎</p>
-              </div>
-            </div>
-            <button type="button" id="closeSlideModalBtn" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">
-              ✕ 關閉
-            </button>
-          </div>
-
-          <!-- Dynamic Visual Theme Selector Row -->
-          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
-            <div class="space-y-0.5">
-              <div class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                <span>🎨 依客戶狀態自動配對之視覺風格：</span>
-                <span id="slideThemeDetectedBadge" class="px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-900 border border-teal-300 font-extrabold text-[11px]">🌊 清透活水 × 晨曦暖金</span>
-              </div>
-              <div class="text-[11px] text-slate-500">系統會依條件四客戶屬性自動切換色票與生圖隱喻，您亦可於右側手動改選其他情境風格</div>
-            </div>
-            <select id="slideThemeOverrideSelect" class="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-              <option value="auto" selected>🤖 依客戶狀態自動推薦（預設）</option>
-              <option value="aqua_gold">🌊 清透活水 × 晨曦暖金（穩健減壓・毛玻璃風）</option>
-              <option value="champagne_green">🌿 溫潤米白 × 香檳金 × 墨綠（退休終身俸風格）</option>
-              <option value="private_bank_navy">🏛️ 私人銀行深海軍藍 × 流金（企業主・高效率槓桿）</option>
-            </select>
-          </div>
-
-          <!-- Two-Tab Switcher: @簡報助手 vs Canva/Gamma 跨平台通用 -->
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
-              <button type="button" id="slideTabAssistantBtn" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-indigo-600 text-white shadow-sm transition">
-                🎯 分頁一：@簡報助手 專屬指令（產出可編輯 PPTX）
-              </button>
-              <button type="button" id="slideTabUniversalBtn" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">
-                🎨 分頁二：Canva / Gamma / 多工具通用簡報腳本
-              </button>
-            </div>
-            <button type="button" id="copySlidePromptBtn" class="px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-teal-600 hover:from-indigo-500 hover:to-teal-500 text-white text-xs font-extrabold shadow transition">
-              📋 一鍵複製目前分頁指令
-            </button>
-          </div>
-
-          <div id="slideTabGuideBox" class="bg-indigo-50 border border-indigo-200 rounded-xl px-3.5 py-2.5 text-xs text-indigo-950 leading-relaxed">
-            <strong>💡 使用方式（@簡報助手模式）：</strong>點擊右上角「一鍵複製」後直接貼回對話框送出，<code>@簡報助手</code> 將為您編譯 100% 原生可編輯 <code>.pptx</code>（含無字留白背景插圖、可改字表格與超大號 KPI 數字），下載後可直接匯入 PowerPoint 或 Canva 微調！
-          </div>
-
-          <div>
-            <textarea id="slideHelperPromptTextarea" readonly rows="14" class="w-full rounded-xl bg-slate-900 text-amber-100 font-mono text-xs p-4 border border-slate-700 leading-relaxed focus:outline-none"></textarea>
-          </div>
+        <div id="masterActionChecklist" class="bg-amber-50/70 rounded-xl p-3.5 border border-amber-200 text-xs text-slate-700 space-y-1.5">
         </div>
       </div>
 
@@ -2081,12 +2037,15 @@ const REAL_PRICE_DB = {
       tranche2: { amountWan: 1800, rate: 2.485, years: 30, graceYears: 20 },
       singleLoan: { amountWan: 2800, rate: 2.485, years: 30, graceYears: 20 },
       targetYieldPct: 8.0,
+      smallPlanType: "steady20", // 'steady20' (穩健長存型) | 'short5' (短存高效型) | 'dca' (動態定期定額)
       smallBaseMonthly: 1, // 每個月存 1 萬
-      smallBaseYears: 20, // 存 20 年
+      smallBaseYears: 20, // 存入年期（與結算年期分離）
+      smallTargetYears: 20, // 複利結算／觀察年期
       smallReservoirMult: 360, // 複利效果 360 萬
+      smallDcaMode: "reverse", // 'reverse' | 'forward'
+      smallDcaMonthlyWan: 3, // 定期定額正算月存（萬）
+      smallDcaAnnualRatePct: 6.0, // 定期定額預期年化報酬率（%）
       includeSmallInCashflowViz: true, // 現金流階段與折線圖是否納入小水庫月存試算
-      slidePromptMode: "assistant", // 'assistant' (@簡報助手) or 'universal' (Canva/Gamma/多工具通用)
-      slideThemeOverride: "auto", // 'auto' | 'aqua_gold' | 'champagne_green' | 'private_bank_navy'
       masterBottomTab: "script", // 'script' (完整方案話稿) or 'prompt' (結構化召喚指令)
       refiFeeWan: 3.8,
       includeClientInfo: true,
@@ -2375,13 +2334,52 @@ const REAL_PRICE_DB = {
 
       // --- Big & Small Reservoir (大小水庫雙引擎) Exact Calculations ---
       const targetPayoffLoanWan = totalNewLoanWan;
+      const smallPlanType = appState.smallPlanType || "steady20";
+      const isDcaPlan = smallPlanType === "dca";
+      const smallPlanLabelMap = {
+        steady20: "穩健長存型",
+        short5: "短存高效型",
+        dca: "動態定期定額"
+      };
+      const smallPlanName = smallPlanLabelMap[smallPlanType] || "穩健長存型";
       const smallBaseMonthly = Math.max(0.1, appState.smallBaseMonthly || 1);
-      const smallBaseYears = Math.max(1, appState.smallBaseYears || 20);
+      const smallBaseYears = Math.max(1, Math.round(appState.smallBaseYears || 20)); // 實際存入／繳費年期
+      const smallTargetYears = Math.max(smallBaseYears, Math.round(appState.smallTargetYears || 20)); // 複利結算／退場年期
       const smallCompoundEffectWan = Math.max(10, appState.smallReservoirMult || 360);
-      const smallMult = smallCompoundEffectWan / smallBaseMonthly;
-      const smallReservoirMonthlySaveWan = targetPayoffLoanWan / smallMult;
+      const smallDcaMode = appState.smallDcaMode === "forward" ? "forward" : "reverse";
+      const smallDcaMonthlyWan = Math.max(0.1, appState.smallDcaMonthlyWan || 3);
+      const smallDcaAnnualRatePct = Math.max(0, appState.smallDcaAnnualRatePct ?? 6);
+
+      let smallMult = smallCompoundEffectWan / smallBaseMonthly;
+      let smallReservoirMonthlySaveWan = 0;
+      let smallReservoirFinalValueWan = targetPayoffLoanWan;
+
+      if (isDcaPlan) {
+        const payMonths = smallBaseYears * 12;
+        const holdMonths = Math.max(0, smallTargetYears - smallBaseYears) * 12;
+        const r = (smallDcaAnnualRatePct / 100) / 12;
+        const dcaFactor = r <= 0
+          ? payMonths
+          : ((Math.pow(1 + r, payMonths) - 1) / r) * Math.pow(1 + r, holdMonths);
+        smallMult = dcaFactor;
+        if (smallDcaMode === "forward") {
+          smallReservoirMonthlySaveWan = smallDcaMonthlyWan;
+          smallReservoirFinalValueWan = Math.round(smallDcaMonthlyWan * dcaFactor);
+        } else {
+          smallReservoirMonthlySaveWan = dcaFactor > 0 ? (targetPayoffLoanWan / dcaFactor) : 0;
+          smallReservoirFinalValueWan = targetPayoffLoanWan;
+        }
+      } else {
+        smallReservoirMonthlySaveWan = smallMult > 0 ? (targetPayoffLoanWan / smallMult) : 0;
+        smallReservoirFinalValueWan = targetPayoffLoanWan;
+      }
+
       const smallReservoirMonthlySaveNtd = Math.round(smallReservoirMonthlySaveWan * 10000);
-      const smallReservoirFinalValueWan = targetPayoffLoanWan;
+      const smallTotalPrincipalWan = Math.round(smallReservoirMonthlySaveWan * 12 * smallBaseYears);
+      const smallPlanRuleSummary = isDcaPlan
+        ? `定期定額｜存 ${smallBaseYears} 年・滾存至第 ${smallTargetYears} 年・預期年化 ${smallDcaAnnualRatePct.toFixed(1)}%（不保證結果）`
+        : `${smallPlanName}｜每個月存 ${smallBaseMonthly} 萬，存 ${smallBaseYears} 年${smallTargetYears > smallBaseYears ? `停繳，至第 ${smallTargetYears} 年` : ""} 複利效果 ${formatNumber(smallCompoundEffectWan)} 萬`;
+      const smallDcaDisclaimer = isDcaPlan ? "※ 動態定期定額係依假設年化報酬率複利試算，市場具波動性，不保證獲利或保本。" : "";
 
       // Active flag for whether cashflow stages & timeline chart include small reservoir savings
       const showSmallInViz = hasSmallReservoirConcept && appState.includeSmallInCashflowViz;
@@ -2573,7 +2571,7 @@ const REAL_PRICE_DB = {
       }
 
       const exitHorizonYears = showSmallInViz
-        ? smallBaseYears
+        ? smallTargetYears
         : (maxGraceYears > 0 ? maxGraceYears : Math.min(10, maxLoanYears));
       const remainingTenorAfterExit = Math.max(0, Math.round(maxLoanYears - exitHorizonYears));
       const graceMatchesExit = maxGraceYears > 0 && Math.abs(maxGraceYears - exitHorizonYears) < 0.01;
@@ -2645,8 +2643,18 @@ const REAL_PRICE_DB = {
         timelineNewPay,
         timelineNetBurden,
         hasSmallReservoirConcept,
+        smallPlanType,
+        smallPlanName,
+        isDcaPlan,
+        smallDcaMode,
+        smallDcaMonthlyWan,
+        smallDcaAnnualRatePct,
         smallBaseMonthly,
         smallBaseYears,
+        smallTargetYears,
+        smallTotalPrincipalWan,
+        smallPlanRuleSummary,
+        smallDcaDisclaimer,
         smallCompoundEffectWan,
         targetPayoffLoanWan,
         smallMult,
@@ -2844,14 +2852,55 @@ const REAL_PRICE_DB = {
       document.getElementById("t2AmortPayDisplay").textContent = `${formatNumber(sim.t2AmortPay)} 元/月`;
 
       document.getElementById("targetYieldBadge").textContent = `${appState.targetYieldPct.toFixed(1)}% / 年`;
+      // Sync 3-plan button styles & box visibility
+      const srSteadyBtn = document.getElementById("smallPlanSteadyBtn");
+      const srShortBtn = document.getElementById("smallPlanShortBtn");
+      const srDcaBtn = document.getElementById("smallPlanDcaBtn");
+      const srRuleBox = document.getElementById("smallRuleInputsBox");
+      const srDcaBox = document.getElementById("smallDcaInputsBox");
+      const srDcaRevBtn = document.getElementById("smallDcaModeReverseBtn");
+      const srDcaFwdBtn = document.getElementById("smallDcaModeForwardBtn");
+      const srDcaMonthlyWrap = document.getElementById("smallDcaMonthlyWrap");
+
+      const activeBtnCls = "px-2 py-1.5 rounded-lg text-[11px] font-extrabold bg-indigo-600 text-white shadow-sm transition";
+      const idleBtnCls = "px-2 py-1.5 rounded-lg text-[11px] font-bold text-slate-600 hover:text-slate-900 transition";
+      if (srSteadyBtn) srSteadyBtn.className = sim.smallPlanType === "steady20" ? activeBtnCls : idleBtnCls;
+      if (srShortBtn) srShortBtn.className = sim.smallPlanType === "short5" ? activeBtnCls : idleBtnCls;
+      if (srDcaBtn) srDcaBtn.className = sim.smallPlanType === "dca"
+        ? "px-2 py-1.5 rounded-lg text-[11px] font-extrabold bg-amber-600 text-white shadow-sm transition"
+        : idleBtnCls;
+      if (srRuleBox) srRuleBox.classList.toggle("hidden", sim.isDcaPlan);
+      if (srDcaBox) srDcaBox.classList.toggle("hidden", !sim.isDcaPlan);
+      if (srDcaRevBtn) srDcaRevBtn.className = sim.smallDcaMode === "reverse"
+        ? "px-2 py-0.5 rounded font-bold bg-amber-600 text-white"
+        : "px-2 py-0.5 rounded font-bold text-amber-800";
+      if (srDcaFwdBtn) srDcaFwdBtn.className = sim.smallDcaMode === "forward"
+        ? "px-2 py-0.5 rounded font-bold bg-amber-600 text-white"
+        : "px-2 py-0.5 rounded font-bold text-amber-800";
+      if (srDcaMonthlyWrap) {
+        srDcaMonthlyWrap.classList.toggle("hidden", sim.smallDcaMode !== "forward");
+        srDcaMonthlyWrap.classList.toggle("inline-flex", sim.smallDcaMode === "forward");
+      }
+
       const srBadge = document.getElementById("smallReservoirBadge");
-      if (srBadge) srBadge.textContent = `每個月存${sim.smallBaseMonthly}萬，存${sim.smallBaseYears}年 複利效果 ${formatNumber(sim.smallCompoundEffectWan)}萬`;
+      if (srBadge) {
+        srBadge.className = sim.isDcaPlan ? "text-[11px] text-amber-700 font-bold" : "text-[11px] text-indigo-700 font-bold";
+        srBadge.textContent = sim.isDcaPlan
+          ? `動態定期定額｜存${sim.smallBaseYears}年・第${sim.smallTargetYears}年結算・${sim.smallDcaAnnualRatePct.toFixed(1)}%（不保證）`
+          : `${sim.smallPlanName}｜月存${sim.smallBaseMonthly}萬・存${sim.smallBaseYears}年・第${sim.smallTargetYears}年約${formatNumber(sim.smallCompoundEffectWan)}萬`;
+      }
       const srReq = document.getElementById("smallReservoirRequiredLabel");
       if (srReq) srReq.textContent = sim.hasSmallReservoirConcept
-        ? `回推月存 ${(sim.smallReservoirMonthlySaveNtd / 10000).toFixed(1)} 萬`
-        : `目前未啟用小水庫 (月存 0 萬)`;
+        ? `回推月存 ${(sim.smallReservoirMonthlySaveNtd / 10000).toFixed(1)} 萬（總本金約 ${formatNumber(sim.smallTotalPrincipalWan)} 萬）`
+        : "目前未啟用小水庫 (月存 0 萬)";
       const srHint = document.getElementById("smallFormulaHintText");
-      if (srHint) srHint.textContent = `回推規律：總貸款 ${formatNumber(sim.targetPayoffLoanWan)}萬 ÷ (${formatNumber(sim.smallCompoundEffectWan)}萬 ÷ ${sim.smallBaseMonthly}萬) 複利效果 月存 ${(sim.smallReservoirMonthlySaveNtd / 10000).toFixed(1)}萬`;
+      if (srHint) srHint.textContent = sim.smallTargetYears > sim.smallBaseYears
+        ? `前 ${sim.smallBaseYears} 年存入，第 ${sim.smallBaseYears + 1}～${sim.smallTargetYears} 年停繳（0元/月）續滾`
+        : `回推規律：總貸款 ${formatNumber(sim.targetPayoffLoanWan)}萬 ÷ (${formatNumber(sim.smallCompoundEffectWan)}萬 ÷ ${sim.smallBaseMonthly}萬)`;
+      const srDcaRes = document.getElementById("smallDcaResultLabel");
+      if (srDcaRes) srDcaRes.textContent = sim.smallDcaMode === "forward"
+        ? `第 ${sim.smallTargetYears} 年預估約 ${formatNumber(sim.smallReservoirFinalValueWan)} 萬（總本金 ${formatNumber(sim.smallTotalPrincipalWan)} 萬）`
+        : `回推月存 ${(sim.smallReservoirMonthlySaveNtd / 10000).toFixed(1)} 萬（總本金約 ${formatNumber(sim.smallTotalPrincipalWan)} 萬）`;
 
       // Update Module 5 Live Conditional Detector Banner
       const modeBanner = document.getElementById("masterConditionModeBanner");
@@ -3403,7 +3452,7 @@ const REAL_PRICE_DB = {
           vizHint.textContent = "目前未啟用儲蓄小水庫，階段圖以「配息 − 全部貸款月付 − 費用」呈現";
           vizHint.className = "text-[11px] font-semibold text-slate-500";
         } else if (sim.showSmallInViz) {
-          vizHint.textContent = `💧 已將小水庫月存（${formatNumber(sim.smallReservoirMonthlySaveNtd)} 元/月，前 ${sim.smallBaseYears} 年）納入下方階段圖「每月小水庫儲蓄」列計算`;
+          vizHint.textContent = `💧 已將小水庫【${sim.smallPlanName}】（${formatNumber(sim.smallReservoirMonthlySaveNtd)} 元/月，前 ${sim.smallBaseYears} 年${sim.smallTargetYears > sim.smallBaseYears ? `，第 ${sim.smallBaseYears + 1}～${sim.smallTargetYears} 年停繳 0 元` : ""}）納入階段圖計算`;
           vizHint.className = "text-[11px] font-bold text-indigo-700";
         } else {
           vizHint.textContent = "🏦 目前為純房貸本息檢視模式（未計入小水庫儲蓄金額）";
@@ -3648,7 +3697,8 @@ const REAL_PRICE_DB = {
         // =====================================================================
         if (formulaTagEl) {
           formulaTagEl.className = "text-xs sm:text-sm font-extrabold text-indigo-700";
-          formulaTagEl.textContent = `每個月存 ${sim.smallBaseMonthly} 萬，存 ${sim.smallBaseYears} 年 複利效果 ${formatNumber(sim.smallCompoundEffectWan)} 萬`;
+          formulaTagEl.className = sim.isDcaPlan ? "text-xs sm:text-sm font-extrabold text-amber-700" : "text-xs sm:text-sm font-extrabold text-indigo-700";
+          formulaTagEl.textContent = sim.smallPlanRuleSummary;
         }
 
         if (mathGridEl) {
@@ -3665,7 +3715,7 @@ const REAL_PRICE_DB = {
               <div class="text-xl font-extrabold text-indigo-950">約 ${smallSaveWanStr} 萬 / 月</div>
               <div class="text-xs text-indigo-900">精算值：${formatNumber(sim.smallReservoirMonthlySaveNtd)} 元/月</div>
               <div class="text-[11px] text-indigo-700 font-semibold pt-1">
-                回推：${formatNumber(sim.targetPayoffLoanWan)}萬 ÷ ${formatNumber(sim.smallMult)} ➔ 月存 ${smallSaveWanStr}萬 (${sim.smallBaseYears}年 複利效果 ${formatNumber(sim.smallReservoirFinalValueWan)}萬)
+                ${sim.isDcaPlan ? `定期定額 ${sim.smallDcaAnnualRatePct.toFixed(1)}%（不保證）` : sim.smallPlanName}｜前 ${sim.smallBaseYears} 年月存 ${smallSaveWanStr}萬${sim.smallTargetYears > sim.smallBaseYears ? `（第 ${sim.smallBaseYears + 1}～${sim.smallTargetYears} 年 0 元）` : ""}・總本金約 ${formatNumber(sim.smallTotalPrincipalWan)} 萬
               </div>
             </div>
 
@@ -4223,7 +4273,7 @@ const REAL_PRICE_DB = {
         ? `
           <div class="font-bold text-amber-950">📌 @房產活化大師 大小水庫執行紀律檢核：</div>
           <div>1. <strong>大水庫專戶（${formatNumber(sim.bigReservoirPrincipalWan)} 萬）：</strong>撥款後立即配置於年化目標 ${appState.targetYieldPct.toFixed(1)}% 之穩健配息組合，每月自動產出 <strong>+${bigIncomeWanStr} 萬元</strong> 進入房貸扣款專戶。</div>
-          <div>2. <strong>小水庫紀律儲蓄（月存 ${smallSaveWanStr} 萬）：</strong>依「每個月存 ${sim.smallBaseMonthly} 萬，存 ${sim.smallBaseYears} 年 複利效果 ${formatNumber(sim.smallCompoundEffectWan)} 萬」規律，由大水庫配息扣除房貸月息（${loanIntWanStr} 萬）後之餘額自動轉入，您每月僅需為自己貼補存入 <strong>${selfSaveWanStr} 萬元</strong>，期滿達成 <strong>${formatNumber(sim.smallReservoirFinalValueWan)} 萬元</strong> 複利效果。</div>
+          <div>2. <strong>小水庫【${sim.smallPlanName}】（前 ${sim.smallBaseYears} 年月存 ${smallSaveWanStr} 萬・投入總本金約 ${formatNumber(sim.smallTotalPrincipalWan)} 萬）：</strong>${sim.smallTargetYears > sim.smallBaseYears ? `前 ${sim.smallBaseYears} 年紀律投入，第 ${sim.smallBaseYears + 1}～${sim.smallTargetYears} 年停繳（0 元/月）持續複利滾存，` : ''}第 ${sim.smallTargetYears} 年預估累積 <strong>${formatNumber(sim.smallReservoirFinalValueWan)} 萬元</strong>。${sim.isDcaPlan ? `<span class="text-rose-700 font-bold">（${sim.smallDcaDisclaimer}）</span>` : ''}</div>
           <div>3. <strong>${sim.exitHorizonYears} 年後自由選擇三大退場劇場：</strong>屆時可依利率環境與人生階段，任選「一次還清無債」、「併入大水庫享 ${formatNumber(sim.theater2CombinedBigReservoirWan)} 萬資產最大化」或「賣屋獲利出場」。</div>
         `
         : `
@@ -4248,7 +4298,7 @@ const REAL_PRICE_DB = {
 - 大小水庫精算結果：
   1. 大水庫（活化資金 ${formatNumber(sim.bigReservoirPrincipalWan)} 萬 @ ${appState.targetYieldPct}%）：每月產生純被動配息 +${bigIncomeWanStr} 萬元（+${formatNumber(sim.bigReservoirMonthlyIncomeNtd)} 元/月）。
   2. 寬限期房貸每月利息：-${loanIntWanStr} 萬元（-${formatNumber(sim.graceMonthlyInterestNtd)} 元/月）。
-  3. 小水庫（依每個月存 ${sim.smallBaseMonthly} 萬，存 ${sim.smallBaseYears} 年 複利效果 ${formatNumber(sim.smallCompoundEffectWan)} 萬規律回推償還 ${formatNumber(sim.targetPayoffLoanWan)}萬總貸款）：每月需存 -${smallSaveWanStr} 萬元（-${formatNumber(sim.smallReservoirMonthlySaveNtd)} 元/月）。
+  3. 小水庫【${sim.smallPlanName}】（${sim.smallPlanRuleSummary}）：前 ${sim.smallBaseYears} 年每月存 -${smallSaveWanStr} 萬元（-${formatNumber(sim.smallReservoirMonthlySaveNtd)} 元/月，總投入本金約 ${formatNumber(sim.smallTotalPrincipalWan)} 萬${sim.smallTargetYears > sim.smallBaseYears ? `，第 ${sim.smallBaseYears + 1}～${sim.smallTargetYears} 年停繳 0 元` : ""}），第 ${sim.smallTargetYears} 年預估達 ${formatNumber(sim.smallReservoirFinalValueWan)} 萬。${sim.smallDcaDisclaimer}
   4. 規劃後每月結算（現金流 ${bigIncomeWanStr}萬 - 貸款利息 ${loanIntWanStr}萬 - 小水庫儲蓄 ${smallSaveWanStr}萬）：${sim.postPlanNetBalanceNtd < 0 ? `客戶每個月為自己存下 ${selfSaveWanStr} 萬元` : `配息全額覆蓋後每月還淨多出 +${(sim.clientMonthlySurplusNtd/10000).toFixed(1)} 萬元`}${appState.hasExistingLoan ? (isReleasedPositive ? `，相比規劃前月繳 ${origPayWanStr} 萬，有紀律地釋放了每月約 +${releasedAbsWanStr} 萬元的現金流！` : `（較原月繳 ${origPayWanStr} 萬每月多提撥 ${releasedAbsWanStr} 萬元存入自己的小水庫）。`) : `（無原房貸基準，穩健累積雙水庫資產）。`}
 
 【3. 第 ${sim.exitHorizonYears} 年${sim.graceMatchesExit ? "寬限期滿" : "小水庫期滿（銀行寬限 " + sim.maxGraceYears + " 年）"}・三大完美退場劇場】
@@ -4275,264 +4325,6 @@ const REAL_PRICE_DB = {
 - 退場選項 2（賣掉房子清償負債）：於寬限期屆滿時賣出房屋償還 ${formatNumber(sim.targetPayoffLoanWan)} 萬貸款，雖可取回售屋餘款 ${formatNumber(sim.netSaleProceedsAfterLoanPayoffWan)} 萬與初始本金 ${formatNumber(sim.bigReservoirPrincipalWan)} 萬，但喪失居住權且比大小水庫方案少累積 ${formatNumber(sim.smallReservoirFinalValueWan)} 萬複利資產。`;
 
       // =========================================================================
-      // CLIENT-ADAPTIVE HIGH-SPEC SLIDE PROMPT ENGINE (@簡報助手 & Canva/Gamma 通用)
-      // =========================================================================
-      function resolveSlideTheme() {
-        const themes = {
-          aqua_gold: {
-            id: "aqua_gold",
-            badge: "🌊 清透活水 × 晨曦暖金（穩健減壓・毛玻璃風）",
-            name: "清透活水 × 晨曦暖金 × 毛玻璃（Glassmorphism）",
-            palette: "主背景珍珠白/極淺銀灰（#F8FAFC）、主標題深碳灰（#1E293B）、活水澄藍（#0284C7）、豐盛暖金橘（#EA580C）、減壓薄荷綠（#10B981）、原始壓力警示紅（#DC2626）",
-            bgPrompt: "minimalist pearl-white and soft silver-gray background, warm morning sunlight glow from top-right corner, translucent crystal water ripples and floating water droplets, glassmorphism aesthetic, clean negative space for text overlay, no text, no numbers, no watermark",
-            metaphorTone: "輕盈、安心、化死資產為源源不絕活水（磚塊化噴泉、紅綠減壓天平、透明水晶水滴階梯）"
-          },
-          champagne_green: {
-            id: "champagne_green",
-            badge: "🌿 溫潤米白 × 香檳金 × 墨綠（退休終身俸風格）",
-            name: "溫潤米白 × 香檳金 × 沉穩墨綠（私人財富傳承風）",
-            palette: "主背景溫潤象牙白（#FAF8F5）、主標題沉穩深松綠（#064E3B）、榮耀香檳金（#C89D54）、柔和暖灰（#57534E）、正向現金流翡翠綠（#059669）、風險警示暗紅（#B91C1C）",
-            bgPrompt: "warm ivory and champagne silk minimalist background, serene morning golden light over calm glass-like water, subtle botanical gold shimmer, luxury wealth management presentation style, wide clean negative space, no text, no numbers, no watermark",
-            metaphorTone: "從容、優雅、長青終身俸（靜謐晨光湖泊、精緻香檳金時光羅盤、溫潤金色護城河）"
-          },
-          private_bank_navy: {
-            id: "private_bank_navy",
-            badge: "🏛️ 私人銀行深海軍藍 × 流金（企業主・高效率槓桿）",
-            name: "私人銀行深海軍藍 × 流金 × 科技青（高階商務戰略風）",
-            palette: "封面與章節頁深海軍藍（#0F172A）、內頁高對比霧銀白（#F8FAFC）、數據強調流金色（#D97706）、資產引擎翡翠青（#0D9488）、風險警示珊瑚紅（#E11D48）",
-            bgPrompt: "private banking executive presentation background, deep navy blue and brushed silver minimalist geometry with subtle flowing liquid gold light trails, high contrast clean negative space, modern fintech wealth aesthetic, no text, no numbers, no watermark",
-            metaphorTone: "精準、高效、資本護城河（透明3D資金分流管線、精密資本引擎、強勁藍金水柱頂住負債重錘）"
-          }
-        };
-
-        if (appState.slideThemeOverride && appState.slideThemeOverride !== "auto" && themes[appState.slideThemeOverride]) {
-          return themes[appState.slideThemeOverride];
-        }
-        // Auto-detect based on client persona / age / job / goal (條件四)
-        const profileStr = useClient
-          ? `${appState.personas.join(" ")} ${appState.clientAgeJob || ""} ${appState.clientGoal || ""} ${appState.clientNotes || ""}`
-          : "";
-        if (/(退休|養老|傳承|公教|銀髮|5[5-9]歲|6\d歲)/.test(profileStr)) {
-          return themes.champagne_green;
-        }
-        if (/(企業主|自營商|老闆|積極|成長|槓桿|營運|總監)/.test(profileStr)) {
-          return themes.private_bank_navy;
-        }
-        return themes.aqua_gold;
-      }
-
-      const activeTheme = resolveSlideTheme();
-      const themeBadgeEl = document.getElementById("slideThemeDetectedBadge");
-      if (themeBadgeEl) themeBadgeEl.textContent = activeTheme.badge;
-
-      // Sync slide tab button active visuals
-      const tabAsstBtn = document.getElementById("slideTabAssistantBtn");
-      const tabUnivBtn = document.getElementById("slideTabUniversalBtn");
-      const tabGuideBox = document.getElementById("slideTabGuideBox");
-      const isUniversalMode = appState.slidePromptMode === "universal";
-
-      if (tabAsstBtn && tabUnivBtn) {
-        if (!isUniversalMode) {
-          tabAsstBtn.className = "px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-indigo-600 text-white shadow-sm transition";
-          tabUnivBtn.className = "px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition";
-        } else {
-          tabAsstBtn.className = "px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition";
-          tabUnivBtn.className = "px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-teal-600 text-white shadow-sm transition";
-        }
-      }
-      if (tabGuideBox) {
-        tabGuideBox.innerHTML = !isUniversalMode
-          ? `<strong>💡 使用方式（@簡報助手模式）：</strong>點擊「一鍵複製目前分頁指令」後直接貼回對話框送出，<code>@簡報助手</code> 將依下方 5 大視覺規範為您編譯 <strong>100% 原生可編輯 <code>.pptx</code></strong>（含去字背景插圖、清晰表格與超大號 KPI 數字），下載後可直接匯入 PowerPoint 或 Canva 自由微調！`
-          : `<strong>🎨 使用方式（Canva / Gamma / NotebookLM 跨平台通用模式）：</strong>本指令已移除內部技能呼叫詞並附上完整 HEX 色票、Markdown 表格與每頁獨立的英文去字生圖 Prompt，可直接整段貼入 <strong>Gamma、Canva AI、NotebookLM 或 Genspark</strong> 生成高質感簡報！`;
-      }
-
-      // Build REAC Stage Table rows for the prompt
-      const stageTableMd = sim.cashflowStages.map(st => {
-        const feeVal = sim.showSmallInViz ? st.smallSaveNtd : 0;
-        const netVal = Math.round(sim.monthlyInvestIncome - st.totalPayNtd - feeVal);
-        const netSignStr = netVal >= 0 ? `+${formatNumber(netVal)}` : `${formatNumber(netVal)}`;
-        return `| 第${st.index}階段 (${st.periodLabel}) | ${st.stageTitle} | ${formatNumber(st.t1PayNtd)} 元 | ${formatNumber(st.t2PayNtd)} 元 | ${formatNumber(st.totalPayNtd)} 元 | +${formatNumber(sim.monthlyInvestIncome)} 元 | ${formatNumber(feeVal)} 元 | ${netSignStr} 元 |`;
-      }).join("\n");
-
-      const annualDividendWan = ((sim.bigReservoirMonthlyIncomeNtd * 12) / 10000).toFixed(1);
-      const monthlyReductionNtd = Math.round(sim.releasedMonthlyCashflowNtd);
-      const regionShort = `${appState.district}`;
-      const clientContextLine = useClient
-        ? `客戶稱呼與背景：${appState.clientName || "貴賓客戶"}（${appState.clientAgeJob || "未指定"}｜性格標籤：${appState.personas.join("、") || "穩健型"}｜核心目標：${appState.clientGoal || "資產活化"}）`
-        : `客戶背景：未指定（請採客觀專業、高信任感之財富管理顧問語氣）`;
-
-      const headerIntro = !isUniversalMode
-        ? `@簡報助手 請根據以下由 @房產活化大師 精算完成的完整數據與視覺藍圖，為我製作一份 **100% 繁體中文、原生可編輯的 16:9 旗艦級 PPTX 簡報**（下載後可直接匯入 PowerPoint 與 Canva 編輯修改所有文字、表格與數字）。`
-        : `# 旗艦房產活化顧問簡報生成腳本（適用 Canva AI / Gamma / NotebookLM / 跨平台 AI 簡報工具）\n請根據以下完整財務精算數據與視覺設計規範，生成一份 **16:9 繁體中文高說服力財富管理簡報**：`;
-
-      const globalDesignRules = `
-【一、全局視覺風格與五大核心設計規範（請嚴格遵守，並可依客戶狀態彈性微調張力）】
-- **專案標題**：啟動${regionShort}房產的財務時光機｜${clientTitle}${appState.city}${appState.district} ${appState.areaPing} 坪房產活化規劃書
-- **${clientContextLine}**
-- **情境視覺主題（動態配對）**：${activeTheme.name}
-- **核心色票（HEX）**：${activeTheme.palette}
-- **視覺隱喻氛圍**：${activeTheme.metaphorTone}
-- **五大必備呈現特點**：
-  1. **資訊清楚的原生表格**：所有財務對照表、多階段現金流表、稅務防護矩陣皆使用原生可編輯表格，右側差異欄以圓角膠囊色塊強調重點。
-  2. **可視化生動圖片展示流程**：每頁關鍵概念皆搭配 3D 質感視覺隱喻插圖（如磚塊化噴泉、玻璃分流管、減壓天平、水滴複利階梯、水柱頂重錘、水晶防護罩），**所有底圖必須維持大面積乾淨留白（Negative Space）、嚴禁在圖片中生成文字或亂碼**，文字與數字一律以原生可編輯圖層疊加。
-  3. **符合情境感覺的背景**：統一背景生圖基調 Prompt：\`${activeTheme.bgPrompt}\`。
-  4. **講到金額要有清晰的數字**：每一頁的核心金額（如每月配息、減壓金額、期滿總資產）皆採用 **40–54pt 超大號粗體 Hero KPI** 搭配高對比色呈現，讓現場簡報一目了然。
-  5. **規劃前後對比圖表**：明確對照活化前後的月付負擔、現金流結構與未來選擇權，讓客戶一眼看懂改變。`;
-
-      let slidesOutlineBody = "";
-
-      if (sim.showSmallInViz) {
-        slidesOutlineBody = `
-【二、完整 17 頁旗艦簡報逐頁腳本（大小水庫雙引擎 ＋ REAC 階段圖 ＋ 三大完美退場 ＋ 三大稅務防護）】
-
-### P1｜封面頁：啟動${regionShort}房產的財務時光機
-- **主標題**：啟動${regionShort}房產的財務時光機
-- **副標題**：打造專屬大小水庫，為未來 ${sim.exitHorizonYears} 年鎖定輕易豐盛的現金流。（標的：${appState.address || (appState.city + appState.district)}・${appState.areaPing}坪・實價參考估值 ${formatNumber(sim.valuationWan)} 萬元）
-- **視覺與背景指令**：極簡大留白封面，右上角晨曦暖金光暈與柔和流動光影（Negative Space 70%）。
-
-### P2｜痛點轉念頁：房子不該是卡死資金的磚塊，而是一台自動抽水機
-- **左側（過去痛點）**：灰色厚重石磚視覺隱喻。「過去，每月死繳 **${origPayWanStr} 萬（${formatNumber(sim.origMonthlyPay)} 元）** 房貸，高達 **${formatNumber(sim.lockedEquityWan)} 萬（${sim.lockedRatioPct.toFixed(1)}%）** 資產淨值被固化在不動產中。」
-- **右側（活化轉念）**：透明水流箭頭指向發光噴泉。「現在，這 **${formatNumber(sim.totalNewLoanWan)} 萬** 不是負債，而是向銀行借來的財務時光機，將死水化為源源不絕的活水。」
-- **生圖 Prompt**：\`3D editorial illustration, heavy grey concrete brick on left transforming via a glowing crystal water arrow into a luminous golden-blue water fountain on right, minimalist light background, no text\`
-
-### P3｜資金流向全解析：啟動您的自動抽水機（分流圖）
-- **視覺呈現**：3D 透明玻璃球（總貸款 **${formatNumber(sim.totalNewLoanWan)} 萬**｜轉貸 ${sim.t1.rate}%／增貸 ${sim.t2.rate}%）透過 Y 型透明玻璃管道分流：
-  - 左管道流入深色圓孔：**代償舊房貸 ${formatNumber(sim.origBalanceWan)} 萬元**（填平原有高月付黑洞）
-  - 右管道流入發光玻璃水杯：**大水庫本金 ${formatNumber(sim.bigReservoirPrincipalWan)} 萬元**（啟動 ${appState.targetYieldPct.toFixed(1)}% 被動收益引擎）
-- **生圖 Prompt**：\`3D minimalist glass sphere splitting through Y-shaped transparent glass pipes into a dark hole on the left and a glowing golden-water glass reservoir cylinder on the right, clean bright studio light, no text\`
-
-### P4｜活化前後的財務壓力與資源對照表（核心表格頁）
-- **原生 4 欄對照表格（右欄採暖橘／金邊膠囊強調差異）**：
-| 財務項目 | 活化前（原房貸狀態） | 活化後（大小水庫架構） | 財務優化差異 |
-| :--- | :---: | :---: | :--- |
-| 貸款總餘額 | ${formatNumber(sim.origBalanceWan)} 萬 | **${formatNumber(sim.totalNewLoanWan)} 萬**（增貸套出 ${formatNumber(sim.bigReservoirPrincipalWan)} 萬） | 成功釋放 ${formatNumber(sim.bigReservoirPrincipalWan)} 萬流動資金 |
-| 大水庫本金 | 0 元 | **${formatNumber(sim.bigReservoirPrincipalWan)} 萬**（目標 ${appState.targetYieldPct.toFixed(1)}% 現金流） | 建構 ${appState.targetYieldPct.toFixed(1)}% 被動收入引擎 |
-| 每月房貸支出 | 約 ${formatNumber(sim.origMonthlyPay)} 元（本息攤還） | **${formatNumber(sim.graceMonthlyInterestNtd)} 元**（首期寬限繳息） | 轉貸重組年限與寬限期 |
-| 大水庫月收 | 0 元 | **+${formatNumber(sim.bigReservoirMonthlyIncomeNtd)} 元** | 新增實質被動收入 |
-| 小水庫月存 | 0 元 | **-${formatNumber(sim.smallReservoirMonthlySaveNtd)} 元** | 目標 ${sim.smallBaseYears} 年複利效果 ${formatNumber(sim.smallReservoirFinalValueWan)} 萬 |
-| **每月實質淨流出** | **-${formatNumber(sim.origMonthlyPay)} 元** | **${sim.postPlanNetBalanceNtd < 0 ? '-' + formatNumber(sim.clientMonthlySelfSaveNtd) : '+' + formatNumber(sim.clientMonthlySurplusNtd)} 元** | **每月實際負擔大幅釋放 ${formatNumber(monthlyReductionNtd)} 元！** |
-
-### P5｜配息與每月現金流階段圖（REAC 兩段式轉折時間軸專頁）
-- **標題與摘要**：原貸款轉貸 ${formatNumber(sim.t1.amountWan)} 萬（${sim.t1.rate}%・${sim.t1.years}年・寬限${sim.t1.graceYears}年）＋ 新增貸款 ${formatNumber(sim.t2.amountWan)} 萬（${sim.t2.rate}%・${sim.t2.years}年・寬限${sim.t2.graceYears}年）
-- **多階段現金流對照表（視覺上請以深藍金邊標題＋等寬弧線時間軸呈現，冷灰代表寬限繳息、暖金代表本息均攤、綠底代表正現金流、粉紅底代表自存／缺口）**：
-| 階段與年期 | 階段狀態 | 轉貸月付 | 增貸月付 | 全部貸款月付 | 每月預估配息 | 每月小水庫儲蓄 | 每月淨現金流 |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-${stageTableMd}
-
-### P6｜大水庫與小水庫的活水循環機制與現金流圖解（流程圖）
-- **原生箭頭流程圖**：
-  - 頂部：**${formatNumber(sim.totalNewLoanWan)} 萬銀行貸款（資金來源）** ➔ **資產活化**
-  - 左圓（活水藍）：**大水庫 ${formatNumber(sim.bigReservoirPrincipalWan)} 萬本金（${appState.targetYieldPct.toFixed(1)}% 收益工具）** ➔ 每月產生 **+${formatNumber(sim.bigReservoirMonthlyIncomeNtd)} 元** ➔ 扣除房貸月息 **${formatNumber(sim.graceMonthlyInterestNtd)} 元** ➔ 剩餘現金流 **+${formatNumber(Math.max(0, sim.bigReservoirMonthlyIncomeNtd - sim.graceMonthlyInterestNtd))} 元** 直接灌入小水庫！
-  - 右圓（暖金橘）：**小水庫償債累積基金（目標 ${sim.smallBaseYears} 年 ${formatNumber(sim.smallReservoirFinalValueWan)} 萬）** ➔ 每月需累積 **${formatNumber(sim.smallReservoirMonthlySaveNtd)} 元** ➔ 扣除大水庫剩餘現金流後，**每月實際僅需為自己補貼存入 ${formatNumber(sim.clientMonthlySelfSaveNtd)} 元**（比原房貸大幅減壓 **${formatNumber(monthlyReductionNtd)} 元**）！
-
-### P7｜大水庫：您的專屬現金流印鈔機（Hero KPI 特寫頁）
-- **左側視覺**：3D 透明玻璃杯盛滿發光黃金液體並向外傾瀉形成發光箭頭。
-- **右側文字**：**${formatNumber(sim.bigReservoirPrincipalWan)} 萬**本金投入 **${appState.targetYieldPct.toFixed(1)}%** 年化收益標的，每月穩定產出：
-- **超大號 Hero 數字（54pt 暖橘粗體）**：**+ ${formatNumber(sim.bigReservoirMonthlyIncomeNtd)} 元 / 月**（每年創造約 ${annualDividendWan} 萬元被動現金流）
-- **生圖 Prompt**：\`3D glass beaker filled with glowing liquid gold overflowing into a luminous golden downward arrow on the left half, clean white minimalist right half for big text, studio lighting, no text\`
-
-### P8｜實質財務減壓：每月負擔大幅下降（規劃前後天平對比頁）
-- **視覺呈現**：中央透明水晶天平左右對比：
-  - 左盤沉重深紅大砝碼：**活化前原房貸月繳 -${formatNumber(sim.origMonthlyPay)} 元**
-  - 右盤輕盈薄荷綠小砝碼：**活化後實質為自己存下 -${formatNumber(sim.clientMonthlySelfSaveNtd)} 元**（銀行月息 ${formatNumber(sim.graceMonthlyInterestNtd)} － 大水庫月收 ${formatNumber(sim.bigReservoirMonthlyIncomeNtd)} ＋ 小水庫月存 ${formatNumber(sim.smallReservoirMonthlySaveNtd)}）
-  - 中央發光暖橘氣泡標示：**每月實質減壓 ${formatNumber(monthlyReductionNtd)} 元！**
-- **生圖 Prompt**：\`3D minimalist crystal balance scale, heavy red matte metal weight on left pan tilting down, tiny glowing mint-green translucent weight on right pan lifted up, clean bright studio background, no text\`
-
-### P9｜小水庫：孕育 ${sim.exitHorizonYears} 年後的千萬防護罩（複利階梯水滴圖）
-- **核心說明**：依「每個月存 ${sim.smallBaseMonthly} 萬，存 ${sim.smallBaseYears} 年複利效果 ${formatNumber(sim.smallCompoundEffectWan)} 萬」規律，每月紀律提撥 **${formatNumber(sim.smallReservoirMonthlySaveNtd)} 元** 鎖進小水庫，期滿即可無痛養大至現金儲備：
-- **超大號 Hero 數字（48pt）**：**${formatNumber(sim.smallReservoirFinalValueWan)} 萬元**
-- **生圖 Prompt**：\`6 ascending translucent crystal glass steps from left to right, glowing clear water droplets growing progressively larger on each step into a giant luminous crystal water sphere on the top right cube, airy pearlescent background, no text\`
-
-### P10｜預見 ${sim.exitHorizonYears} 年後的從容與絕對選擇權（轉折點對決頁）
-- **頂部進度條**：發光金色時間軸標記 **Year ${sim.exitHorizonYears}**。
-- **左卡（銀灰金屬質感）**：**挑戰：寬限期結束** — ${formatNumber(sim.targetPayoffLoanWan)} 萬房貸轉為本息攤還，月付金跳升至 **${formatNumber(sim.theater2PostGraceLoanPayNtd)} 元 / 月**。
-- **右卡（香檳金質感）**：**底氣：您手握的龐大資源** — ${formatNumber(sim.smallReservoirFinalValueWan)} 萬（小水庫現金）＋ ${formatNumber(sim.bigReservoirPrincipalWan)} 萬（大水庫本金）＝ **合計 ${formatNumber(sim.theater2CombinedBigReservoirWan)} 萬元**！
-- **底部深藍金句框（NLP 情緒錨定）**：「一般人面對高額房貸會焦慮，但您坐在沙發上泡著茶，因為這 **${formatNumber(sim.theater2CombinedBigReservoirWan)} 萬** 賦予了您絕對的選擇權。」
-
-### P11｜劇本 A：霸氣還清，無債一身輕（三欄毛玻璃卡）
-- **作法卡**（橡皮擦擦除房屋鎖鏈圖示）：小水庫 **${formatNumber(sim.smallReservoirFinalValueWan)} 萬** 退場一次結清 **${formatNumber(sim.targetPayoffLoanWan)} 萬** 銀行房貸。
-- **結果卡**（發光白色房屋圖示）：立刻擁有一間零貸款的無債房產（預估市值約 ${formatNumber(sim.projected20YrPropertyValueWan)} 萬）。
-- **紅利卡**（金色錢袋圖示）：完整保留大水庫 **${formatNumber(sim.bigReservoirPrincipalWan)} 萬**，每月持續產出 **+${formatNumber(sim.bigReservoirMonthlyIncomeNtd)} 元** 退休零用錢！
-
-### P12｜劇本 B：啟動資本護城河，讓超級管家幫您養房（水球融合圖）
-- **核心邏輯**：小水庫 **${formatNumber(sim.smallReservoirFinalValueWan)} 萬** 不急著還銀行，直接加碼併入大水庫，總本金擴大至 **${formatNumber(sim.theater2CombinedBigReservoirWan)} 萬元**！
-- **視覺對決**：兩顆水球融合噴出強勁藍色水柱（被動收入躍升至 **+${formatNumber(sim.theater2BoostedMonthlyIncomeNtd)} 元/月**），穩穩頂住右側下墜的黑色房貸重錘（後 ${sim.remainingTenorAfterExit} 年本息月付 **${formatNumber(sim.theater2PostGraceLoanPayNtd)} 元/月**），每月淨現金流 **${sim.theater2MonthlyNetSurplusNtd >= 0 ? '+' : ''}${formatNumber(sim.theater2MonthlyNetSurplusNtd)} 元**！
-- **底部結語**：${sim.maxLoanYears} 年後，無貸款房產與 **${formatNumber(sim.theater2CombinedBigReservoirWan)} 萬** 現金資產皆為您所有！
-- **生圖 Prompt**：\`3D editorial illustration, two crystal water spheres merging at bottom into a powerful glowing blue vertical water pillar pushing upward against a heavy dark iron weight hanging from a chain on the upper right, bright clean background, no text\`
-
-### P13｜劇本 C：獲利了結，帶著百萬現金流華麗轉身
-- **視覺呈現**：發光極簡線條房屋＋藍金交織無限符號（∞）水流＋底部寬幅毛玻璃資訊卡。
-- **核心數字**：出售${regionShort}房產（預估 ${sim.exitHorizonYears} 年後市值約 **${formatNumber(sim.projected20YrPropertyValueWan)} 萬**），以買方資金結清 **${formatNumber(sim.targetPayoffLoanWan)} 萬** 房貸，淨拿售屋增值餘款 **+${formatNumber(sim.netSaleProceedsAfterLoanPayoffWan)} 萬**；同時完整保留大小水庫共 **${formatNumber(sim.theater2CombinedBigReservoirWan)} 萬** 本金不動用（手握總可支配資產高達 **${formatNumber(sim.theater3TotalLiquidWealthWan)} 萬元**），每月坐擁 **+${formatNumber(sim.theater2BoostedMonthlyIncomeNtd)} 元** 終身俸！
-
-### P14｜章節過場頁：守護辛勞果實，預先佈下三大稅務防護網
-- **核心文案**：財富賺得到，更要留得住。這套高效率的資產活化策略，我們已為您預先上鎖了所得稅、贈與稅與遺產稅的完整防護機制。
-- **生圖 Prompt**：\`3D minimalist translucent blue crystal protective dome covering a sparkling faceted diamond on a clean white pearlescent floor, soft diffused lighting, no text\`
-
-### P15｜全方位稅務風險管控矩陣表（毛玻璃圓角矩陣）
-| 稅目 | 觸發條件 | 防護策略（搭配綠色勾選圖示） |
-| :--- | :--- | :--- |
-| **所得稅** | 大水庫每年約 **${annualDividendWan} 萬** 現金流 | 善用海外所得（KY股／海外債／境外配息工具），搭配個人基本所得額 **750 萬免稅額**，打造高度稅務友善現金流。 |
-| **贈與稅** | 未來資產分年移轉子女 | 每年現金流與分年規劃可妥善運用每人每年 **244 萬贈與免稅額**，提前無痛移轉。 |
-| **遺產稅** | 身故資產傳承清算 | 善用 **${formatNumber(sim.totalNewLoanWan)} 萬** 合法房貸作為遺產總額之「負債扣除額」，有效壓低應稅遺產淨額。 |
-
-### P16｜上鎖的傳承：讓資產完整免稅移轉（左右對比卡）
-- **左卡（灰底紅光銀行圖示）**：銀行存款／一般金融資產 — 具有遺產稅計入與繼承清算凍結風險。
-- **右卡（暖金底金鎖卷軸圖示）**：指定受益人保單・免稅護城河 — 結合小水庫載體規劃，合法且完整地將資產預留稅源、精準留給最愛的人。
-
-### P17｜核心價值總結 ＆ 行動呼籲頁
-- **視覺呈現**：中央精緻香檳金指南針羅盤（把死資產變活水，把財務壓力變人生選擇權）＋底部三張毛玻璃卡：
-  1. **現在配置**：每月實質${sim.postPlanNetBalanceNtd < 0 ? `為自己存下 **${formatNumber(sim.clientMonthlySelfSaveNtd)} 元**` : `淨多出 **+${formatNumber(sim.clientMonthlySurplusNtd)} 元**`}${appState.hasExistingLoan ? (monthlyReductionNtd >= 0 ? `（較原月繳釋放 **+${formatNumber(monthlyReductionNtd)} 元/月**）` : `（較原月繳多存 **${formatNumber(Math.abs(monthlyReductionNtd))} 元/月** 進小水庫）`) : '（無原房貸資產活化）'}
-  2. **未來自由**：${sim.exitHorizonYears} 年後手握三條退場選擇，進可攻退可守
-  3. **終極防護**：三大稅務防護網就位，資產無損傳承
-- **行動呼籲（CTA）**：「準備好啟動您的專屬財務時光機了嗎？下一步，我們將針對大水庫的配息標的與小水庫的載體細節進行專屬配置。」`;
-      } else {
-        // Non-small-reservoir mode (11-slide dynamic risk & cashflow deck)
-        slidesOutlineBody = `
-【二、精實 11 頁顧問簡報逐頁腳本（無儲蓄小水庫模式：寬限期高額現金流 vs. 期滿斷崖風險評估）】
-*（因客戶目前條件五未啟用儲蓄小水庫，簡報自動切換為「短期高額現金流剖析 ＋ 期滿斷崖風險警示 ＋ 僅剩兩大退場選項 ＋ 升級大小水庫建議」架構）*
-
-### P1｜封面頁：${regionShort}房產活化與現金流風險評估報告
-- **副標題**：${appState.address || (appState.city + appState.district)}（${appState.areaPing}坪・估值 ${formatNumber(sim.valuationWan)} 萬元）｜單純領息模式之效益與寬限期滿風險健檢
-
-### P2｜現況痛點轉念：釋放 ${formatNumber(sim.lockedEquityWan)} 萬沉睡房產淨值
-- **對比**：原貸款餘額 ${formatNumber(sim.origBalanceWan)} 萬（月付 ${formatNumber(sim.origMonthlyPay)} 元）➔ 轉增貸總額 ${formatNumber(sim.totalNewLoanWan)} 萬，活化釋放 **${formatNumber(sim.bigReservoirPrincipalWan)} 萬元** 本金。
-
-### P3｜資金流向分流圖（3D 玻璃管）
-- 總貸款 **${formatNumber(sim.totalNewLoanWan)} 萬** ➔ 左流清償原貸 **${formatNumber(sim.origBalanceWan)} 萬**、右流投入 **${formatNumber(sim.bigReservoirPrincipalWan)} 萬**（目標 ${appState.targetYieldPct.toFixed(1)}% 配息）。
-
-### P4｜配息與每月現金流階段圖（REAC 兩段式轉折時間軸專頁）
-| 階段與年期 | 階段狀態 | 轉貸月付 | 增貸月付 | 全部貸款月付 | 每月預估配息 | 每月費用 | 每月淨現金流 |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-${stageTableMd}
-
-### P5｜階段一檢視：寬限期內每月現金流精算（Hero KPI 特寫）
-- 大水庫月配息 **+${formatNumber(sim.bigReservoirMonthlyIncomeNtd)} 元** － 寬限期月息 **${formatNumber(sim.graceMonthlyInterestNtd)} 元** ＝ **${isPureGracePositive ? `每月自由支配 +${formatNumber(pureGraceNetCashflowNtd)} 元` : `每月需補貼利息差額 -${formatNumber(Math.abs(pureGraceNetCashflowNtd))} 元`}**（較原月繳 -${formatNumber(sim.origMonthlyPay)} 元${graceVsOrigImproveNtd >= 0 ? `每月減壓 **+${formatNumber(graceVsOrigImproveNtd)} 元/月**` : `每月多支出 **${formatNumber(Math.abs(graceVsOrigImproveNtd))} 元/月**`}）。
-
-### P6｜⚠️ 階段二風險警示：寬限期滿後的本息斷崖（前後天平／階梯對比圖）
-- 第 ${sim.exitHorizonYears + 1} 年起，${formatNumber(sim.targetPayoffLoanWan)} 萬本金壓縮於後 ${sim.remainingTenorAfterExit} 年攤還，月繳瞬間暴增至 **${formatNumber(postGraceLoanPayNtd)} 元 / 月**！扣除配息後，**每月仍須自行倒貼 -${formatNumber(postGraceShortfallNtd)} 元**！
-
-### P7｜退場選項 1（無小水庫）：硬著頭皮繳納高額本息
-- 後 ${sim.remainingTenorAfterExit} 年每月硬貼 **${formatNumber(postGraceShortfallNtd)} 元**，累計需自掏腰包約 **${formatNumber(Math.round((postGraceShortfallNtd * 12 * sim.remainingTenorAfterExit) / 10000))} 萬元**，或被迫變賣投資本金。
-
-### P8｜退場選項 2（無小水庫）：期滿賣掉房子償還貸款
-- 以預估市值 ${formatNumber(sim.projected20YrPropertyValueWan)} 萬清償 ${formatNumber(sim.targetPayoffLoanWan)} 萬貸款，取回餘款 ${formatNumber(sim.netSaleProceedsAfterLoanPayoffWan)} 萬與初始本金 ${formatNumber(sim.bigReservoirPrincipalWan)} 萬，但失去自住房產。
-
-### P9｜💡 @房產活化大師 升級建議：為何推薦加裝「儲蓄小水庫」？
-- 對比試算：若從寬限期高額現金流中提撥建立小水庫（依每存 ${sim.smallBaseMonthly} 萬、${sim.smallBaseYears} 年複利效果 ${formatNumber(sim.smallCompoundEffectWan)} 萬回推月存 ${formatNumber(sim.smallReservoirMonthlySaveNtd)} 元，客戶每月僅需自存 ${formatNumber(sim.clientMonthlySelfSaveNtd)} 元），期滿即可多滾出 **${formatNumber(sim.smallReservoirFinalValueWan)} 萬元**，立刻解鎖「一次還清無債」與「資產最大化」完美退場！
-
-### P10｜升息壓力測試與稅務風險摘要
-- 升息 1 碼（+0.25%）與 2 碼（+0.50%）之月息變化表，以及海外所得 750 萬免稅額、房貸遺產負債扣除額重點提醒。
-
-### P11｜總結與下一步諮詢行動
-- 邀請客戶決定採用「純領息短期套利」或「升級大小水庫長效防護」，進入銀行送件與標的細節配置。`;
-      }
-
-      const slidePromptText = `${headerIntro}
-${globalDesignRules}
-${slidesOutlineBody}`;
-
-      const slideTa = document.getElementById("slideHelperPromptTextarea");
-      if (slideTa) slideTa.value = slidePromptText;
       // Build Dynamic 5-Stage Consultation Script (一對一顧問完整方案話稿)
       const clientCallName = (useClient && appState.clientName && appState.clientName.trim())
         ? appState.clientName.trim()
@@ -4559,7 +4351,7 @@ ${slidesOutlineBody}`;
 三、客戶最有感的對比：${sim.postPlanNetBalanceNtd < 0 ? `月存 ${selfSaveWanStr} 萬` : `免自存且淨多出 +${(sim.clientMonthlySurplusNtd/10000).toFixed(1)} 萬`}${appState.hasExistingLoan ? (isReleasedPositive ? `，釋放約 ${releasedAbsWanStr} 萬自由現金流` : `，將資金轉入自己的小水庫累積複利`) : '，把沉睡淨值轉為雙水庫活水'}
 「您可能會問：那 ${formatNumber(sim.totalNewLoanWan)} 萬的房貸每個月要繳多少？寬限期內只繳利息，首期每個月是 ${formatNumber(sim.graceMonthlyInterestNtd)} 元（約 ${loanIntWanStr} 萬）。大水庫每個月給您 ${bigIncomeWanStr} 萬，${isPureGracePositive ? `扣掉銀行利息 ${loanIntWanStr} 萬後，還倒賺 +${pureGraceAbsWanStr} 萬！` : `已經先幫您抵掉大部分的銀行利息 ${loanIntWanStr} 萬，利息差額只剩 ${pureGraceAbsWanStr} 萬！`}
 
-為了讓您 ${sim.exitHorizonYears} 年後完全沒有還款壓力，我們同時開一個『小水庫』：按照每個月存 ${sim.smallBaseMonthly} 萬、存 ${sim.smallBaseYears} 年複利效果 ${formatNumber(sim.smallCompoundEffectWan)} 萬的規律，要還清未來 ${formatNumber(sim.targetPayoffLoanWan)} 萬總負債，每個月需要存 ${formatNumber(sim.smallReservoirMonthlySaveNtd)} 元（約 ${smallSaveWanStr} 萬）。重點來了——剛才大水庫付完利息剩下的錢，全部直接幫您灌進小水庫，所以您每個月實際上${sim.postPlanNetBalanceNtd < 0 ? `只需要再為自己補存大約 ${formatNumber(sim.clientMonthlySelfSaveNtd)} 元（約 ${selfSaveWanStr} 萬）` : `完全不用貼錢，每月還淨多出 +${formatNumber(sim.clientMonthlySurplusNtd)} 元`}！
+為了讓您第 ${sim.exitHorizonYears} 年完全沒有還款壓力，我們搭配『小水庫－${sim.smallPlanName}』：${sim.isDcaPlan ? `以定期定額預期年化 ${sim.smallDcaAnnualRatePct.toFixed(1)}% 試算（市場波動不保證結果），前 ${sim.smallBaseYears} 年每月投入 ${formatNumber(sim.smallReservoirMonthlySaveNtd)} 元（約 ${smallSaveWanStr} 萬，投入總本金約 ${formatNumber(sim.smallTotalPrincipalWan)} 萬）${sim.smallTargetYears > sim.smallBaseYears ? `、第 ${sim.smallBaseYears + 1}～${sim.smallTargetYears} 年停繳續滾` : ""}，第 ${sim.smallTargetYears} 年預估累積約 ${formatNumber(sim.smallReservoirFinalValueWan)} 萬元。` : `按照「每個月存 ${sim.smallBaseMonthly} 萬、存 ${sim.smallBaseYears} 年${sim.smallTargetYears > sim.smallBaseYears ? `就停繳，放到第 ${sim.smallTargetYears} 年` : ""}複利效果約 ${formatNumber(sim.smallCompoundEffectWan)} 萬」的規律，前 ${sim.smallBaseYears} 年每個月存 ${formatNumber(sim.smallReservoirMonthlySaveNtd)} 元（約 ${smallSaveWanStr} 萬，投入總本金約 ${formatNumber(sim.smallTotalPrincipalWan)} 萬）${sim.smallTargetYears > sim.smallBaseYears ? `，第 ${sim.smallBaseYears + 1} 年起就不用再存（0 元/月）讓它自己滾到第 ${sim.smallTargetYears} 年` : ""}，預估累積約 ${formatNumber(sim.smallReservoirFinalValueWan)} 萬元！`}重點來了——剛才大水庫付完利息剩下的錢，全部直接幫您灌進小水庫，所以您每個月實際上${sim.postPlanNetBalanceNtd < 0 ? `只需要再為自己補存大約 ${formatNumber(sim.clientMonthlySelfSaveNtd)} 元（約 ${selfSaveWanStr} 萬）` : `完全不用貼錢，每月還淨多出 +${formatNumber(sim.clientMonthlySurplusNtd)} 元`}！
 
 您算一下這個前後差別：${appState.hasExistingLoan ? (isReleasedPositive ? `原本您每個月要繳 ${origPayWanStr} 萬（${formatNumber(sim.origMonthlyPay)} 元）給銀行，這筆錢繳出去就沒了；規劃之後，您每個月只需要為自己存下 ${selfSaveWanStr} 萬，等於每個月多釋放了約 ${formatNumber(sim.releasedMonthlyCashflowNtd)} 元（約 ${releasedAbsWanStr} 萬）的自由現金流` : `原本您每個月要繳 ${origPayWanStr} 萬（${formatNumber(sim.origMonthlyPay)} 元）給銀行，規劃之後您每個月為自己存下 ${selfSaveWanStr} 萬（雖然比原本多提撥約 ${releasedAbsWanStr} 萬，但這筆錢是存進您自己的複利帳戶而不是白白給銀行）`) : `規劃之後您每個月只需為自己存下 ${selfSaveWanStr} 萬`}，第 ${sim.exitHorizonYears} 年會滾成 ${formatNumber(sim.smallReservoirFinalValueWan)} 萬元！」
 
@@ -5265,6 +5057,58 @@ ${slidesOutlineBody}`;
       });
 
       // Small Reservoir Changeable Inputs (每個月存 X 萬，存 Y 年 複利效果 Z 萬)
+      // Small Reservoir 3-Plan Switcher (穩健長存型 / 短存高效型 / 動態定期定額)
+      function syncSmallPlanInputsToDom() {
+        const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+        setVal("smallBaseMonthlyInput", appState.smallBaseMonthly);
+        setVal("smallBaseYearsInput", appState.smallBaseYears);
+        setVal("smallTargetYearsInput", appState.smallTargetYears);
+        setVal("smallReservoirMultInput", appState.smallReservoirMult);
+        setVal("smallDcaMonthlyInput", appState.smallDcaMonthlyWan);
+        setVal("smallDcaSaveYearsInput", appState.smallBaseYears);
+        setVal("smallDcaTargetYearsInput", appState.smallTargetYears);
+        setVal("smallDcaRateInput", appState.smallDcaAnnualRatePct);
+      }
+
+      const srPlanSteadyBtn = document.getElementById("smallPlanSteadyBtn");
+      if (srPlanSteadyBtn) {
+        srPlanSteadyBtn.addEventListener("click", () => {
+          appState.smallPlanType = "steady20";
+          appState.smallBaseMonthly = 1;
+          appState.smallBaseYears = 20;
+          appState.smallTargetYears = 20;
+          appState.smallReservoirMult = 360;
+          syncSmallPlanInputsToDom();
+          renderAll();
+          showToast("已切換為【穩健長存型】：月存1萬・存20年・第20年約360萬");
+        });
+      }
+      const srPlanShortBtn = document.getElementById("smallPlanShortBtn");
+      if (srPlanShortBtn) {
+        srPlanShortBtn.addEventListener("click", () => {
+          appState.smallPlanType = "short5";
+          appState.smallBaseMonthly = 1.9;
+          appState.smallBaseYears = 5;
+          appState.smallTargetYears = 20;
+          appState.smallReservoirMult = 300;
+          syncSmallPlanInputsToDom();
+          renderAll();
+          showToast("已切換為【短存高效型】：月存1.9萬・存5年停繳・第20年約300萬");
+        });
+      }
+      const srPlanDcaBtn = document.getElementById("smallPlanDcaBtn");
+      if (srPlanDcaBtn) {
+        srPlanDcaBtn.addEventListener("click", () => {
+          appState.smallPlanType = "dca";
+          if (!appState.smallTargetYears || appState.smallTargetYears < appState.smallBaseYears) {
+            appState.smallTargetYears = Math.max(20, appState.smallBaseYears);
+          }
+          syncSmallPlanInputsToDom();
+          renderAll();
+          showToast("已切換為【動態定期定額】（依假設報酬率試算，不保證結果）");
+        });
+      }
+
       const srBaseMonthlyInput = document.getElementById("smallBaseMonthlyInput");
       if (srBaseMonthlyInput) {
         srBaseMonthlyInput.addEventListener("input", (e) => {
@@ -5275,7 +5119,70 @@ ${slidesOutlineBody}`;
       const srBaseYearsInput = document.getElementById("smallBaseYearsInput");
       if (srBaseYearsInput) {
         srBaseYearsInput.addEventListener("input", (e) => {
-          appState.smallBaseYears = Math.max(1, parseFloat(e.target.value) || 20);
+          const v = Math.max(1, Math.round(parseFloat(e.target.value) || 1));
+          appState.smallBaseYears = v;
+          if (appState.smallTargetYears < v) {
+            appState.smallTargetYears = v;
+            const tgtEl = document.getElementById("smallTargetYearsInput");
+            if (tgtEl) tgtEl.value = v;
+          }
+          renderAll();
+        });
+      }
+      const srTargetYearsInput = document.getElementById("smallTargetYearsInput");
+      if (srTargetYearsInput) {
+        srTargetYearsInput.addEventListener("input", (e) => {
+          appState.smallTargetYears = Math.max(appState.smallBaseYears, Math.round(parseFloat(e.target.value) || 20));
+          renderAll();
+        });
+      }
+
+      // DCA controls
+      const srDcaRevBtn = document.getElementById("smallDcaModeReverseBtn");
+      if (srDcaRevBtn) {
+        srDcaRevBtn.addEventListener("click", () => {
+          appState.smallDcaMode = "reverse";
+          renderAll();
+        });
+      }
+      const srDcaFwdBtn = document.getElementById("smallDcaModeForwardBtn");
+      if (srDcaFwdBtn) {
+        srDcaFwdBtn.addEventListener("click", () => {
+          appState.smallDcaMode = "forward";
+          renderAll();
+        });
+      }
+      const srDcaMonthlyInput = document.getElementById("smallDcaMonthlyInput");
+      if (srDcaMonthlyInput) {
+        srDcaMonthlyInput.addEventListener("input", (e) => {
+          appState.smallDcaMonthlyWan = Math.max(0.1, parseFloat(e.target.value) || 1);
+          renderAll();
+        });
+      }
+      const srDcaSaveYearsInput = document.getElementById("smallDcaSaveYearsInput");
+      if (srDcaSaveYearsInput) {
+        srDcaSaveYearsInput.addEventListener("input", (e) => {
+          const v = Math.max(1, Math.round(parseFloat(e.target.value) || 1));
+          appState.smallBaseYears = v;
+          if (appState.smallTargetYears < v) {
+            appState.smallTargetYears = v;
+            const tgtEl = document.getElementById("smallDcaTargetYearsInput");
+            if (tgtEl) tgtEl.value = v;
+          }
+          renderAll();
+        });
+      }
+      const srDcaTargetYearsInput = document.getElementById("smallDcaTargetYearsInput");
+      if (srDcaTargetYearsInput) {
+        srDcaTargetYearsInput.addEventListener("input", (e) => {
+          appState.smallTargetYears = Math.max(appState.smallBaseYears, Math.round(parseFloat(e.target.value) || 20));
+          renderAll();
+        });
+      }
+      const srDcaRateInput = document.getElementById("smallDcaRateInput");
+      if (srDcaRateInput) {
+        srDcaRateInput.addEventListener("input", (e) => {
+          appState.smallDcaAnnualRatePct = Math.max(0, Math.min(25, parseFloat(e.target.value) || 0));
           renderAll();
         });
       }
@@ -5326,67 +5233,6 @@ ${slidesOutlineBody}`;
         srMultInput.addEventListener("input", (e) => {
           appState.smallReservoirMult = Math.max(10, parseFloat(e.target.value) || 360);
           renderAll();
-        });
-      }
-
-      // Slide Helper Modal Buttons
-      function openSlideHelperModal() {
-        const modal = document.getElementById("slideHelperModal");
-        if (modal) modal.classList.remove("hidden");
-        const slideTa = document.getElementById("slideHelperPromptTextarea");
-        if (slideTa) {
-          copyTextToClipboard(slideTa.value, "已開啟 @簡報助手 面板並自動複製 PPTX 簡報生成指令！");
-        }
-      }
-
-      const launchSlideBtn = document.getElementById("launchSlideHelperBtn");
-      if (launchSlideBtn) launchSlideBtn.addEventListener("click", openSlideHelperModal);
-
-      const openSlideBottomBtn = document.getElementById("openSlideModalBottomBtn");
-      if (openSlideBottomBtn) openSlideBottomBtn.addEventListener("click", openSlideHelperModal);
-
-      const closeSlideBtn = document.getElementById("closeSlideModalBtn");
-      if (closeSlideBtn) {
-        closeSlideBtn.addEventListener("click", () => {
-          document.getElementById("slideHelperModal").classList.add("hidden");
-        });
-      }
-
-      const slideThemeSelect = document.getElementById("slideThemeOverrideSelect");
-      if (slideThemeSelect) {
-        slideThemeSelect.addEventListener("change", (e) => {
-          appState.slideThemeOverride = e.target.value;
-          renderAll();
-          showToast("已切換簡報視覺風格與色票配置！");
-        });
-      }
-
-      const slideTabAsst = document.getElementById("slideTabAssistantBtn");
-      if (slideTabAsst) {
-        slideTabAsst.addEventListener("click", () => {
-          appState.slidePromptMode = "assistant";
-          renderAll();
-          showToast("已切換至【@簡報助手 專屬 PPTX 指令】分頁");
-        });
-      }
-
-      const slideTabUniv = document.getElementById("slideTabUniversalBtn");
-      if (slideTabUniv) {
-        slideTabUniv.addEventListener("click", () => {
-          appState.slidePromptMode = "universal";
-          renderAll();
-          showToast("已切換至【Canva / Gamma / 多工具通用腳本】分頁");
-        });
-      }
-
-      const copySlideBtn = document.getElementById("copySlidePromptBtn");
-      if (copySlideBtn) {
-        copySlideBtn.addEventListener("click", () => {
-          const slideTa = document.getElementById("slideHelperPromptTextarea");
-          const msg = appState.slidePromptMode === "universal"
-            ? "已複製 Canva / Gamma 跨平台通用簡報腳本！"
-            : "已複製 @簡報助手 專屬旗艦指令！直接貼回對話框送出即可產出可編輯 PPTX";
-          if (slideTa) copyTextToClipboard(slideTa.value, msg);
         });
       }
 
