@@ -684,16 +684,14 @@
                         <input id="smallDcaMonthlyInput" type="number" min="0.1" max="500" step="0.5" value="3" class="w-14 rounded-lg border border-amber-300 px-1.5 py-1 text-xs font-bold text-amber-950 bg-white text-center" />
                         <span class="text-slate-600">萬，</span>
                       </span>
-                      <span class="text-slate-600">存</span>
+                      <span class="text-slate-600">投入</span>
                       <input id="smallDcaSaveYearsInput" type="number" min="1" max="50" step="1" value="20" class="w-12 rounded-lg border border-amber-300 px-1.5 py-1 text-xs font-bold text-amber-950 bg-white text-center" />
-                      <span class="text-slate-600">年，滾存至第</span>
-                      <input id="smallDcaTargetYearsInput" type="number" min="1" max="50" step="1" value="20" class="w-12 rounded-lg border border-amber-300 px-1.5 py-1 text-xs font-bold text-amber-950 bg-white text-center" />
-                      <span class="text-slate-600">年，預期年化</span>
+                      <span class="text-slate-600">年（期滿結算），預期年化</span>
                       <input id="smallDcaRateInput" type="number" min="0" max="25" step="0.5" value="6" class="w-14 rounded-lg border border-amber-300 px-1.5 py-1 text-xs font-bold text-amber-950 bg-white text-center" />
                       <span class="text-slate-600">%</span>
                     </div>
                     <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] pt-0.5">
-                      <span id="smallDcaHintText" class="text-amber-900 font-medium">※ 依假設報酬率複利試算，不保證獲利或保本</span>
+                      <span id="smallDcaHintText" class="text-amber-900 font-medium">※ 依假設年化報酬率試算，市場具波動性，不保證獲利或保本</span>
                       <span id="smallDcaResultLabel" class="text-amber-800 font-extrabold">預估月存 6.1 萬</span>
                     </div>
                   </div>
@@ -1048,7 +1046,7 @@
                 <h3 class="font-extrabold text-base sm:text-lg text-slate-900">初步規劃想法 ➔ @房產活化大師 條件最佳化精算報告</h3>
                 <span class="text-[11px] font-bold bg-teal-100 text-teal-800 px-2 py-0.5 rounded-md">@房產活化大師 核心技能審核通過</span>
               </div>
-              <p class="text-xs text-slate-500 mt-0.5">依據您輸入的條件與大小水庫複利規律，精算「大水庫配息 － 貸款利息 － 小水庫儲蓄」之規劃前後現金流對比，完整體現房貸減壓與資產倍增優勢</p>
+              <p id="section2OptSubtitle" class="text-xs text-slate-500 mt-0.5">依據您輸入的條件與大小水庫規律，精算「大水庫配息 － 房貸月付 － 小水庫投入」之規劃前後現金流對比</p>
             </div>
           </div>
         </div>
@@ -1233,9 +1231,9 @@
             <thead>
               <tr class="bg-slate-100 text-slate-600 border-b border-slate-200">
                 <th class="py-2 px-2.5 font-bold">壓力測試情境</th>
-                <th class="py-2 px-2 font-bold text-right">寬限內月繳利息</th>
+                <th id="stressColLoanPay" class="py-2 px-2 font-bold text-right">寬限內月繳利息</th>
                 <th class="py-2 px-2 font-bold text-right">大水庫月配息</th>
-                <th class="py-2 px-2.5 font-bold text-right">每月自付儲蓄額(含小水庫)</th>
+                <th id="stressColNet" class="py-2 px-2.5 font-bold text-right">每月自付儲蓄額(含小水庫)</th>
               </tr>
             </thead>
             <tbody id="masterStressTestBody" class="divide-y divide-slate-200">
@@ -2344,7 +2342,7 @@ const REAL_PRICE_DB = {
       const smallPlanName = smallPlanLabelMap[smallPlanType] || "穩健長存型";
       const smallBaseMonthly = Math.max(0.1, appState.smallBaseMonthly || 1);
       const smallBaseYears = Math.max(1, Math.round(appState.smallBaseYears || 20)); // 實際存入／繳費年期
-      const smallTargetYears = Math.max(smallBaseYears, Math.round(appState.smallTargetYears || 20)); // 複利結算／退場年期
+      const smallTargetYears = isDcaPlan ? smallBaseYears : Math.max(smallBaseYears, Math.round(appState.smallTargetYears || 20)); // DCA 投入期滿即為結算年
       const smallCompoundEffectWan = Math.max(10, appState.smallReservoirMult || 360);
       const smallDcaMode = appState.smallDcaMode === "forward" ? "forward" : "reverse";
       const smallDcaMonthlyWan = Math.max(0.1, appState.smallDcaMonthlyWan || 3);
@@ -2377,9 +2375,9 @@ const REAL_PRICE_DB = {
       const smallReservoirMonthlySaveNtd = Math.round(smallReservoirMonthlySaveWan * 10000);
       const smallTotalPrincipalWan = Math.round(smallReservoirMonthlySaveWan * 12 * smallBaseYears);
       const smallPlanRuleSummary = isDcaPlan
-        ? `定期定額｜存 ${smallBaseYears} 年・滾存至第 ${smallTargetYears} 年・預期年化 ${smallDcaAnnualRatePct.toFixed(1)}%（不保證結果）`
+        ? `動態定期定額｜投入 ${smallBaseYears} 年（期滿結算）・預期年化 ${smallDcaAnnualRatePct.toFixed(1)}%（市場波動・不保證結果）`
         : `${smallPlanName}｜每個月存 ${smallBaseMonthly} 萬，存 ${smallBaseYears} 年${smallTargetYears > smallBaseYears ? `停繳，至第 ${smallTargetYears} 年` : ""} 複利效果 ${formatNumber(smallCompoundEffectWan)} 萬`;
-      const smallDcaDisclaimer = isDcaPlan ? "※ 動態定期定額係依假設年化報酬率複利試算，市場具波動性，不保證獲利或保本。" : "";
+      const smallDcaDisclaimer = isDcaPlan ? "※ 動態定期定額係依假設年化報酬率試算，市場具波動性，不保證獲利或保本。" : "";
 
       // Active flag for whether cashflow stages & timeline chart include small reservoir savings
       const showSmallInViz = hasSmallReservoirConcept && appState.includeSmallInCashflowViz;
@@ -2587,6 +2585,27 @@ const REAL_PRICE_DB = {
       const theater1KeptAssetsWan = bigReservoirPrincipalWan + theater1LeftoverCashWan;
       const theater1MonthlyPassiveNtd = bigReservoirMonthlyIncomeNtd;
 
+      // 小水庫覆蓋率防呆檢核（結算時預估終值 vs 剩餘房貸本金）
+      const hasAnyGrace = maxGraceYears > 0;
+      const isSingleLoanMode = appState.loanMode === "single";
+      const smallCoverageRatioPct = remainingLoanAtExitWan > 0
+        ? (smallReservoirFinalValueWan / remainingLoanAtExitWan) * 100
+        : 100;
+      const smallCoverageGapWan = Math.max(0, remainingLoanAtExitWan - smallReservoirFinalValueWan);
+      const smallIsFullyCovered = remainingLoanAtExitWan <= 0 || smallReservoirFinalValueWan >= remainingLoanAtExitWan;
+      const smallRequiredMonthlyForFullCoverageWan = (smallMult > 0 && remainingLoanAtExitWan > 0)
+        ? (remainingLoanAtExitWan / smallMult)
+        : 0;
+      // 短存高效型第 2 階段（免繳期）現金流
+      const hasSmallHoldPhase = !isDcaPlan && smallTargetYears > smallBaseYears;
+      const holdPhaseStartYear = smallBaseYears + 1;
+      const holdPhaseNetBalanceNtd = bigReservoirMonthlyIncomeNtd - graceMonthlyInterestNtd;
+      const holdPhaseLoanPayNtd = Math.round(
+        ((hasT1 && holdPhaseStartYear <= t1.years) ? (holdPhaseStartYear <= t1.graceYears ? t1GracePay : t1AmortPay) : 0) +
+        ((hasT2 && holdPhaseStartYear <= t2.years) ? (holdPhaseStartYear <= t2.graceYears ? t2GracePay : t2AmortPay) : 0)
+      );
+      const holdPhaseNetActualNtd = bigReservoirMonthlyIncomeNtd - holdPhaseLoanPayNtd;
+
       // 劇場 2: 小水庫加碼併入大水庫，應對檢核點之後（第 exitHorizonYears+1 年起）之實際房貸月付金
       const theater2CombinedBigReservoirWan = bigReservoirPrincipalWan + smallReservoirFinalValueWan;
       const theater2BoostedMonthlyIncomeNtd = Math.round((theater2CombinedBigReservoirWan * 10000 * (appState.targetYieldPct / 100)) / 12);
@@ -2637,6 +2656,17 @@ const REAL_PRICE_DB = {
         hasDifferentTrancheSchedule,
         maxGraceYears,
         minGraceYears,
+        hasAnyGrace,
+        isSingleLoanMode,
+        smallCoverageRatioPct,
+        smallCoverageGapWan,
+        smallIsFullyCovered,
+        smallRequiredMonthlyForFullCoverageWan,
+        hasSmallHoldPhase,
+        holdPhaseStartYear,
+        holdPhaseLoanPayNtd,
+        holdPhaseNetBalanceNtd,
+        holdPhaseNetActualNtd,
         maxLoanYears,
         timelineYears,
         timelineOrigPay,
@@ -2886,7 +2916,7 @@ const REAL_PRICE_DB = {
       if (srBadge) {
         srBadge.className = sim.isDcaPlan ? "text-[11px] text-amber-700 font-bold" : "text-[11px] text-indigo-700 font-bold";
         srBadge.textContent = sim.isDcaPlan
-          ? `動態定期定額｜存${sim.smallBaseYears}年・第${sim.smallTargetYears}年結算・${sim.smallDcaAnnualRatePct.toFixed(1)}%（不保證）`
+          ? `動態定期定額｜投入${sim.smallBaseYears}年期滿・年化${sim.smallDcaAnnualRatePct.toFixed(1)}%（不保證）`
           : `${sim.smallPlanName}｜月存${sim.smallBaseMonthly}萬・存${sim.smallBaseYears}年・第${sim.smallTargetYears}年約${formatNumber(sim.smallCompoundEffectWan)}萬`;
       }
       const srReq = document.getElementById("smallReservoirRequiredLabel");
@@ -2898,9 +2928,18 @@ const REAL_PRICE_DB = {
         ? `前 ${sim.smallBaseYears} 年存入，第 ${sim.smallBaseYears + 1}～${sim.smallTargetYears} 年停繳（0元/月）續滾`
         : `回推規律：總貸款 ${formatNumber(sim.targetPayoffLoanWan)}萬 ÷ (${formatNumber(sim.smallCompoundEffectWan)}萬 ÷ ${sim.smallBaseMonthly}萬)`;
       const srDcaRes = document.getElementById("smallDcaResultLabel");
-      if (srDcaRes) srDcaRes.textContent = sim.smallDcaMode === "forward"
-        ? `第 ${sim.smallTargetYears} 年預估約 ${formatNumber(sim.smallReservoirFinalValueWan)} 萬（總本金 ${formatNumber(sim.smallTotalPrincipalWan)} 萬）`
-        : `回推月存 ${(sim.smallReservoirMonthlySaveNtd / 10000).toFixed(1)} 萬（總本金約 ${formatNumber(sim.smallTotalPrincipalWan)} 萬）`;
+      if (srDcaRes) {
+        if (sim.smallDcaMode === "forward") {
+          const covTag = sim.smallIsFullyCovered
+            ? `｜覆蓋率 ${sim.smallCoverageRatioPct.toFixed(0)}% ✅`
+            : `｜覆蓋率 ${sim.smallCoverageRatioPct.toFixed(0)}% ⚠️缺口 ${formatNumber(sim.smallCoverageGapWan)} 萬`;
+          srDcaRes.className = sim.smallIsFullyCovered ? "text-emerald-700 font-extrabold" : "text-rose-700 font-extrabold";
+          srDcaRes.textContent = `第 ${sim.smallBaseYears} 年預估約 ${formatNumber(sim.smallReservoirFinalValueWan)} 萬（本金 ${formatNumber(sim.smallTotalPrincipalWan)} 萬${covTag}）`;
+        } else {
+          srDcaRes.className = "text-amber-800 font-extrabold";
+          srDcaRes.textContent = `反推月投入 ${(sim.smallReservoirMonthlySaveNtd / 10000).toFixed(1)} 萬（總投入約 ${formatNumber(sim.smallTotalPrincipalWan)} 萬）`;
+        }
+      }
 
       // Update Module 5 Live Conditional Detector Banner
       const modeBanner = document.getElementById("masterConditionModeBanner");
@@ -2913,10 +2952,12 @@ const REAL_PRICE_DB = {
           modeBanner.className = "bg-gradient-to-r from-teal-50 to-emerald-50 rounded-xl p-3.5 border border-teal-200 flex items-start gap-2.5 text-xs text-teal-950";
           modeIcon.textContent = "🌊";
           modeTitle.className = "font-extrabold text-teal-900";
-          modeTitle.textContent = "@房產活化大師 條件式判讀：【大小水庫雙引擎複利模式】";
-          modeBadge.className = "text-[11px] px-2 py-0.5 rounded-full bg-teal-600 text-white font-bold";
-          modeBadge.textContent = "已啟用儲蓄小水庫＋3大完美退場劇場";
-          modeDesc.textContent = `系統偵測到您的初步規劃方向包含「大小水庫／儲蓄複利還本」意願，下一頁將依「每個月存 ${sim.smallBaseMonthly} 萬，存 ${sim.smallBaseYears} 年 複利效果 ${formatNumber(sim.smallCompoundEffectWan)} 萬」回推每月儲蓄額，並模擬 ${sim.exitHorizonYears} 年寬限期滿後的「3 大完美退場劇場」。`;
+          modeTitle.textContent = sim.isDcaPlan ? "@房產活化大師 條件式判讀：【大小水庫雙引擎（動態定期定額）】" : "@房產活化大師 條件式判讀：【大小水庫雙引擎模式】";
+          modeBadge.className = sim.smallIsFullyCovered ? "text-[11px] px-2 py-0.5 rounded-full bg-teal-600 text-white font-bold" : "text-[11px] px-2 py-0.5 rounded-full bg-rose-600 text-white font-bold";
+          modeBadge.textContent = sim.smallIsFullyCovered ? "已啟用小水庫＋3大退場劇場" : `覆蓋率 ${sim.smallCoverageRatioPct.toFixed(0)}%（部分減債模式）`;
+          modeDesc.textContent = sim.isDcaPlan
+            ? `已啟用「動態定期定額」：投入 ${sim.smallBaseYears} 年（期滿結算）、預期年化 ${sim.smallDcaAnnualRatePct.toFixed(1)}%（市場波動不保證結果），${sim.smallDcaMode === "forward" ? `自訂月投入 ${sim.smallDcaMonthlyWan} 萬、預估累積 ${formatNumber(sim.smallReservoirFinalValueWan)} 萬` : `依目標貸款反推每月投入 ${(sim.smallReservoirMonthlySaveNtd / 10000).toFixed(1)} 萬`}。`
+            : `已啟用「${sim.smallPlanName}」：每個月存 ${sim.smallBaseMonthly} 萬，存 ${sim.smallBaseYears} 年${sim.hasSmallHoldPhase ? `停繳，至第 ${sim.smallTargetYears} 年` : ""} 複利效果 ${formatNumber(sim.smallCompoundEffectWan)} 萬，模擬第 ${sim.exitHorizonYears} 年結算的三大退場劇場。`;
         } else {
           modeBanner.className = "bg-gradient-to-r from-amber-50 to-rose-50 rounded-xl p-3.5 border border-rose-300 flex items-start gap-2.5 text-xs text-rose-950";
           modeIcon.textContent = "⚠️";
@@ -3691,6 +3732,17 @@ const REAL_PRICE_DB = {
       const optListEl = document.getElementById("masterOptRecommendationsList");
       const exitContainerEl = document.getElementById("masterThreeBucketsContainer");
 
+      const sec2SubEl = document.getElementById("section2OptSubtitle");
+      if (sec2SubEl) {
+        sec2SubEl.textContent = sim.showSmallInViz
+          ? `依據您輸入的條件與小水庫【${sim.smallPlanName}】，精算「大水庫配息 － ${sim.hasAnyGrace ? '首期房貸月息' : '首期本息攤還'} － 小水庫月投入」之規劃前後現金流對比`
+          : `目前為「僅看房貸本息（未納入小水庫）」視角，直接對比「大水庫配息 － ${sim.hasAnyGrace ? '寬限期房貸月息' : '本息攤還月付'}」與後期還款壓力變化`;
+      }
+      const loanPayShortLabel = sim.hasAnyGrace
+        ? (sim.maxGraceYears < sim.exitHorizonYears ? `寬限期房貸月息 (前 ${sim.maxGraceYears} 年)` : `寬限期房貸月息`)
+        : `首期房貸本息攤還`;
+      const smallTermLabel = sim.isDcaPlan ? "定期定額投入" : "複利累積";
+
       if (sim.showSmallInViz) {
         // =====================================================================
         // MODE A: 啟用「大小水庫／儲蓄小水庫」檢視模式
@@ -3704,18 +3756,18 @@ const REAL_PRICE_DB = {
         if (mathGridEl) {
           mathGridEl.innerHTML = `
             <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-1">
-              <div class="text-xs font-bold text-slate-500">步驟 ①：未來要還款總金額</div>
+              <div class="text-xs font-bold text-slate-500">步驟 ①：${sim.hasAnyGrace ? '未來目標清償總金額' : '新貸總金額（全程攤還）'}</div>
               <div class="text-xl font-extrabold text-slate-900">${formatNumber(sim.targetPayoffLoanWan)} 萬元</div>
-              <div class="text-xs text-slate-600">轉貸 ${formatNumber(sim.t1.amountWan)} 萬 ＋ 增貸 ${formatNumber(sim.t2.amountWan)} 萬</div>
-              <div class="text-[11px] text-teal-700 font-semibold pt-1">${sim.graceMatchesExit ? `設定 ${sim.exitHorizonYears} 年寬限期作為複利黃金期` : `小水庫規劃 ${sim.exitHorizonYears} 年期（銀行寬限 ${sim.maxGraceYears} 年）`}</div>
+              <div class="text-xs text-slate-600">${sim.t1.amountWan > 0 ? `轉貸 ${formatNumber(sim.t1.amountWan)} 萬 ＋ 增貸 ${formatNumber(sim.t2.amountWan)} 萬` : `新貸活化 ${formatNumber(sim.t2.amountWan)} 萬`}</div>
+              <div class="text-[11px] text-teal-700 font-semibold pt-1">${!sim.hasAnyGrace ? `無寬限期（首年起本息攤還）｜小水庫 ${sim.exitHorizonYears} 年` : (sim.graceMatchesExit ? `寬限 ${sim.exitHorizonYears} 年與小水庫結算同步` : `小水庫結算 ${sim.exitHorizonYears} 年（銀行寬限 ${sim.maxGraceYears} 年）`)}</div>
             </div>
 
-            <div class="bg-indigo-50/70 rounded-xl p-4 border border-indigo-200 space-y-1">
-              <div class="text-xs font-bold text-indigo-800">步驟 ②：小水庫回推每月應存</div>
-              <div class="text-xl font-extrabold text-indigo-950">約 ${smallSaveWanStr} 萬 / 月</div>
-              <div class="text-xs text-indigo-900">精算值：${formatNumber(sim.smallReservoirMonthlySaveNtd)} 元/月</div>
-              <div class="text-[11px] text-indigo-700 font-semibold pt-1">
-                ${sim.isDcaPlan ? `定期定額 ${sim.smallDcaAnnualRatePct.toFixed(1)}%（不保證）` : sim.smallPlanName}｜前 ${sim.smallBaseYears} 年月存 ${smallSaveWanStr}萬${sim.smallTargetYears > sim.smallBaseYears ? `（第 ${sim.smallBaseYears + 1}～${sim.smallTargetYears} 年 0 元）` : ""}・總本金約 ${formatNumber(sim.smallTotalPrincipalWan)} 萬
+            <div class="${sim.smallIsFullyCovered ? 'bg-indigo-50/70 border-indigo-200' : 'bg-rose-50/80 border-rose-300'} rounded-xl p-4 border space-y-1">
+              <div class="text-xs font-bold ${sim.smallIsFullyCovered ? 'text-indigo-800' : 'text-rose-800'}">步驟 ②：${sim.isDcaPlan && sim.smallDcaMode === "forward" ? '小水庫自訂每月投入' : '小水庫反推每月投入'}</div>
+              <div class="text-xl font-extrabold ${sim.smallIsFullyCovered ? 'text-indigo-950' : 'text-rose-950'}">約 ${smallSaveWanStr} 萬 / 月</div>
+              <div class="text-xs ${sim.smallIsFullyCovered ? 'text-indigo-900' : 'text-rose-900'}">精算值：${formatNumber(sim.smallReservoirMonthlySaveNtd)} 元/月${sim.isDcaPlan && sim.smallDcaMode === "forward" ? `（覆蓋率 ${sim.smallCoverageRatioPct.toFixed(0)}%）` : ''}</div>
+              <div class="text-[11px] ${sim.smallIsFullyCovered ? 'text-indigo-700' : 'text-rose-700'} font-semibold pt-1">
+                ${sim.isDcaPlan ? `定期定額 ${sim.smallDcaAnnualRatePct.toFixed(1)}%（不保證）` : sim.smallPlanName}｜前 ${sim.smallBaseYears} 年月投入 ${smallSaveWanStr}萬${sim.hasSmallHoldPhase ? `（第 ${sim.smallBaseYears + 1}～${sim.smallTargetYears} 年 0 元）` : ""}・總本金約 ${formatNumber(sim.smallTotalPrincipalWan)} 萬
               </div>
             </div>
 
@@ -3797,29 +3849,34 @@ const REAL_PRICE_DB = {
                   }
                 </h4>
                 <div class="bg-white/90 rounded-xl p-3.5 border border-teal-200 text-xs space-y-1.5 text-slate-700">
-                  <div class="font-bold text-teal-900">📐 @房產活化大師 現金流精算公式（每個月存 ${sim.smallBaseMonthly} 萬，存 ${sim.smallBaseYears} 年 複利效果 ${formatNumber(sim.smallCompoundEffectWan)} 萬）：</div>
+                  <div class="font-bold text-teal-900">📐 @房產活化大師 現金流精算公式（${sim.isDcaPlan ? `定期定額｜投入 ${sim.smallBaseYears} 年・預期年化 ${sim.smallDcaAnnualRatePct.toFixed(1)}%・不保證結果` : `${sim.smallPlanName}｜月存 ${sim.smallBaseMonthly} 萬・存 ${sim.smallBaseYears} 年${sim.hasSmallHoldPhase ? `停繳至第 ${sim.smallTargetYears} 年` : ''}・${formatNumber(sim.smallCompoundEffectWan)} 萬`}）：</div>
                   <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
                     <div class="p-2 rounded-lg bg-emerald-50 border border-emerald-200">
                       <div class="text-[11px] text-emerald-700">① 大水庫月配息 (${appState.targetYieldPct}%)</div>
                       <div class="font-extrabold text-sm text-emerald-800">+${bigIncomeWanStr} 萬 (${formatNumber(sim.bigReservoirMonthlyIncomeNtd)}元)</div>
                     </div>
                     <div class="p-2 rounded-lg bg-rose-50 border border-rose-200">
-                      <div class="text-[11px] text-rose-700">② 減：寬限期房貸月息</div>
+                      <div class="text-[11px] text-rose-700">② 減：${loanPayShortLabel}</div>
                       <div class="font-extrabold text-sm text-rose-800">-${loanIntWanStr} 萬 (${formatNumber(sim.graceMonthlyInterestNtd)}元)</div>
                     </div>
                     <div class="p-2 rounded-lg bg-indigo-50 border border-indigo-200">
-                      <div class="text-[11px] text-indigo-700">③ 減：小水庫複利月存</div>
+                      <div class="text-[11px] text-indigo-700">③ 減：${sim.isDcaPlan ? '定期定額月投入' : `小水庫月存（前 ${sim.smallBaseYears} 年）`}</div>
                       <div class="font-extrabold text-sm text-indigo-800">-${smallSaveWanStr} 萬 (${formatNumber(sim.smallReservoirMonthlySaveNtd)}元)</div>
                     </div>
                   </div>
                   <div class="pt-1.5 text-xs leading-relaxed">
-                    👉 <strong>精算結果：</strong><code class="font-bold text-teal-900">現金流 (+${bigIncomeWanStr}萬) － 貸款利息 (${loanIntWanStr}萬) － 小水庫儲蓄 (${smallSaveWanStr}萬) ➔ ${sim.postPlanNetBalanceNtd < 0 ? '每月僅需為自己存下 ' + selfSaveWanStr + '萬' : '每月淨多出 +' + (sim.clientMonthlySurplusNtd/10000).toFixed(1) + '萬'}</code>。
+                    👉 <strong>${sim.hasSmallHoldPhase ? `第 1～${sim.smallBaseYears} 年（繳費期）：` : '精算結果：'}</strong><code class="font-bold text-teal-900">配息 (+${bigIncomeWanStr}萬) － ${sim.hasAnyGrace ? '房貸月息' : '房貸月付'} (${loanIntWanStr}萬) － 小水庫 (${smallSaveWanStr}萬) ➔ ${sim.postPlanNetBalanceNtd < 0 ? '每月需自存 ' + selfSaveWanStr + '萬' : '每月淨多出 +' + (sim.clientMonthlySurplusNtd/10000).toFixed(1) + '萬'}</code>。
                     ${appState.hasExistingLoan
                       ? (isReleasedPositive
-                          ? `相比規劃前每月繳 <strong>${origPayWanStr} 萬</strong> 給銀行，規劃後有紀律地釋放了每個月約 <strong>+${releasedAbsWanStr} 萬元（+${formatNumber(sim.releasedMonthlyCashflowNtd)} 元/月）</strong> 的現金流，`
-                          : `相比規劃前每月繳 <strong>${origPayWanStr} 萬</strong> 給銀行，規劃後每月需多提撥 <strong>${releasedAbsWanStr} 萬元（${formatNumber(Math.abs(sim.releasedMonthlyCashflowNtd))} 元/月）</strong> 存入自己的小水庫，`)
-                      : `在無原房貸基準下，您只需透過小水庫紀律累積，`}且第 ${sim.exitHorizonYears} 年小水庫複利效果達 <strong>${formatNumber(sim.smallReservoirFinalValueWan)} 萬元</strong>，徹底掌控退場主動權！
+                          ? `相比規劃前每月繳 <strong>${origPayWanStr} 萬</strong> 給銀行，釋放了每月約 <strong>+${releasedAbsWanStr} 萬元</strong> 現金流，`
+                          : `相比規劃前每月繳 <strong>${origPayWanStr} 萬</strong> 給銀行，前 ${sim.smallBaseYears} 年每月需多提撥 <strong>${releasedAbsWanStr} 萬元</strong> 存入自己的小水庫，`)
+                      : `在無原房貸基準下，您只需透過小水庫紀律累積，`}第 ${sim.exitHorizonYears} 年小水庫預估累積 <strong>${formatNumber(sim.smallReservoirFinalValueWan)} 萬元</strong>${sim.smallIsFullyCovered ? '' : `（尚有缺口 <strong class="text-rose-700">${formatNumber(sim.smallCoverageGapWan)} 萬</strong>，屬部分減債方案）`}！
                   </div>
+                  ${sim.hasSmallHoldPhase ? `
+                  <div class="mt-2 p-2.5 rounded-lg bg-emerald-50/90 border border-emerald-300 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2">
+                    <span><strong>✨ 階段二（第 ${sim.holdPhaseStartYear}～${sim.smallTargetYears} 年免繳期）：</strong>小水庫月存歸零（<strong>0 元/月</strong>）！配息 ${bigIncomeWanStr}萬 － 第 ${sim.holdPhaseStartYear} 年房貸月付 ${(sim.holdPhaseLoanPayNtd/10000).toFixed(1)}萬 ➔</span>
+                    <strong class="text-sm font-extrabold ${sim.holdPhaseNetActualNtd >= 0 ? 'text-emerald-700' : 'text-amber-700'}">${sim.holdPhaseNetActualNtd >= 0 ? `每月淨多出 +${(sim.holdPhaseNetActualNtd/10000).toFixed(1)} 萬/月` : `每月僅需補 ${(Math.abs(sim.holdPhaseNetActualNtd)/10000).toFixed(1)} 萬/月`}</strong>
+                  </div>` : ''}
                 </div>
               </div>
 
@@ -3846,12 +3903,21 @@ const REAL_PRICE_DB = {
             </div>`
           : "";
 
+        const coverageWarningHtml = (!sim.smallIsFullyCovered)
+          ? `<div class="p-3.5 rounded-xl bg-rose-50 border-2 border-rose-300 flex items-start gap-2.5 text-xs">
+              <span class="px-2 py-0.5 rounded bg-rose-600 text-white font-bold shrink-0">⚠️ 覆蓋率防呆提醒</span>
+              <div class="text-rose-950 leading-relaxed">
+                依目前小水庫【${sim.smallPlanName}】設定，第 ${sim.exitHorizonYears} 年預估累積 <strong>${formatNumber(sim.smallReservoirFinalValueWan)} 萬元</strong>，低於結算日剩餘房貸 <strong>${formatNumber(sim.remainingLoanAtExitWan)} 萬元</strong>（覆蓋率 <strong>${sim.smallCoverageRatioPct.toFixed(0)}%</strong>，尚差 <strong>${formatNumber(sim.smallCoverageGapWan)} 萬元</strong>）。下方劇場 1 已自動切換為「<strong>大幅減債降壓</strong>」模式；若希望第 ${sim.exitHorizonYears} 年能 100% 一次清償，建議將每月投入提高至約 <strong>${sim.smallRequiredMonthlyForFullCoverageWan.toFixed(1)} 萬元</strong>（或延長投入年期）。
+              </div>
+            </div>`
+          : "";
+
         if (optListEl) {
-          optListEl.innerHTML = diffScheduleNoticeHtml + `
+          optListEl.innerHTML = coverageWarningHtml + diffScheduleNoticeHtml + `
             <div class="p-3.5 rounded-xl bg-teal-50/70 border border-teal-200 flex items-start gap-2.5 text-xs">
               <span class="px-2 py-0.5 rounded bg-teal-700 text-white font-bold shrink-0">@房產活化大師 審查結論</span>
               <div class="text-slate-700 leading-relaxed">
-                您輸入的條件已納入「大小水庫雙引擎」：利用大水庫（<strong>${formatNumber(sim.bigReservoirPrincipalWan)} 萬 @ ${appState.targetYieldPct}%</strong>）每月產生的 <strong>${bigIncomeWanStr} 萬</strong> 現金流，全額覆蓋 <strong>${loanIntWanStr} 萬</strong> 房貸利息後，再幫您負擔大部分的小水庫儲蓄，使您每月僅需為自己存下 <strong>${selfSaveWanStr} 萬</strong>，即可在 ${sim.exitHorizonYears} 年後達成 <strong>${formatNumber(sim.smallReservoirFinalValueWan)} 萬</strong> 複利效果，徹底消滅寬限期後的還款斷崖，並解鎖下方三大完美退場選擇權！
+                您輸入的條件已納入「大小水庫雙引擎」：利用大水庫（<strong>${formatNumber(sim.bigReservoirPrincipalWan)} 萬 @ ${appState.targetYieldPct}%</strong>）每月產生的 <strong>${bigIncomeWanStr} 萬</strong> 配息，支應 <strong>${loanIntWanStr} 萬</strong> ${sim.hasAnyGrace ? '首期房貸月息' : '首期本息攤還'}後，${sim.postPlanNetBalanceNtd < 0 ? `每月僅需再自存 <strong>${selfSaveWanStr} 萬</strong>` : `每月還淨多出 <strong>+${(sim.clientMonthlySurplusNtd/10000).toFixed(1)} 萬</strong>`}，即可在第 ${sim.exitHorizonYears} 年預估累積 <strong>${formatNumber(sim.smallReservoirFinalValueWan)} 萬</strong>${sim.smallIsFullyCovered ? `，全額覆蓋屆時剩餘房貸（${formatNumber(sim.remainingLoanAtExitWan)} 萬）並掌握退場主動權` : `（覆蓋率 ${sim.smallCoverageRatioPct.toFixed(0)}%，大幅降低剩餘本金壓力）`}！${sim.isDcaPlan ? `<span class="text-rose-700 font-bold">（${sim.smallDcaDisclaimer}）</span>` : ''}
               </div>
             </div>
           `;
@@ -3872,15 +3938,25 @@ const REAL_PRICE_DB = {
         }
         document.getElementById("masterAllocationSubtitle").className = "text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full";
         document.getElementById("masterAllocationSubtitle").textContent = sim.graceMatchesExit
-          ? `第 ${sim.exitHorizonYears} 年寬限期滿・擁有大小水庫三大主動選擇權`
-          : `寬限 ${sim.maxGraceYears} 年／第 ${sim.exitHorizonYears} 年小水庫期滿結算`;
+          ? `第 ${sim.exitHorizonYears} 年寬限期滿・擁有三大主動選擇權`
+          : `${sim.hasAnyGrace ? `寬限 ${sim.maxGraceYears} 年` : '全程本息攤還'}／第 ${sim.exitHorizonYears} 年結算`;
 
         const exitTagText = sim.graceMatchesExit
           ? `第 ${sim.exitHorizonYears} 年寬限期滿退場`
           : `第 ${sim.exitHorizonYears} 年小水庫期滿結算`;
-        const t1DescText = sim.graceMatchesExit
-          ? `第 ${sim.exitHorizonYears} 年寬限期屆滿時，將小水庫複利效果滾出的 <strong>${formatNumber(sim.smallReservoirFinalValueWan)} 萬元</strong> 提領退場，直接一次全額償還銀行 <strong>${formatNumber(sim.remainingLoanAtExitWan)} 萬元</strong> 剩餘貸款本金，不需進入本息攤還，立刻恢復零負債人生！`
-          : `銀行寬限期已於第 ${sim.maxGraceYears} 年結束，至第 ${sim.exitHorizonYears} 年時您已先攤還約 <strong>${formatNumber(sim.paidOffPrincipalBeforeExitWan)} 萬</strong> 本金、房貸餘額降至 <strong>${formatNumber(sim.remainingLoanAtExitWan)} 萬元</strong>。此時提領小水庫 <strong>${formatNumber(sim.smallReservoirFinalValueWan)} 萬元</strong> 一次清償餘債，不僅零負債，還多留 <strong>+${formatNumber(sim.theater1LeftoverCashWan)} 萬元</strong> 現金落袋！`;
+        const t1BadgeLabel = sim.smallIsFullyCovered ? "劇場 1｜無債一身輕" : "劇場 1｜大幅減債降壓";
+        const t1BadgeCls = sim.smallIsFullyCovered ? "bg-sky-600" : "bg-amber-600";
+        const t1HeadingText = sim.smallIsFullyCovered
+          ? `提領小水庫清償當下剩餘房貸（${formatNumber(sim.remainingLoanAtExitWan)} 萬），立即恢復「無債人生」`
+          : `提領小水庫 ${formatNumber(sim.smallReservoirFinalValueWan)} 萬抵充房貸，剩餘債務降至 ${formatNumber(sim.theater1RemainingDebtWan)} 萬`;
+        const t1GraceIntro = !sim.hasAnyGrace
+          ? `本案無寬限期（首年起即本息攤還），至第 ${sim.exitHorizonYears} 年時您已先攤還約 <strong>${formatNumber(sim.paidOffPrincipalBeforeExitWan)} 萬</strong> 本金、房貸餘額降至 <strong>${formatNumber(sim.remainingLoanAtExitWan)} 萬元</strong>。`
+          : (sim.graceMatchesExit
+              ? `第 ${sim.exitHorizonYears} 年寬限期屆滿時，當下剩餘房貸本金為 <strong>${formatNumber(sim.remainingLoanAtExitWan)} 萬元</strong>。`
+              : `銀行寬限期已於第 ${sim.maxGraceYears} 年結束，至第 ${sim.exitHorizonYears} 年時您已先攤還約 <strong>${formatNumber(sim.paidOffPrincipalBeforeExitWan)} 萬</strong> 本金、房貸餘額降至 <strong>${formatNumber(sim.remainingLoanAtExitWan)} 萬元</strong>。`);
+        const t1DescText = sim.smallIsFullyCovered
+          ? `${t1GraceIntro}此時提領小水庫${sim.isDcaPlan ? '預估累積的' : ''} <strong>${formatNumber(sim.smallReservoirFinalValueWan)} 萬元</strong> 一次清償餘債，立即恢復零負債人生${sim.theater1LeftoverCashWan > 0 ? `，還多留 <strong>+${formatNumber(sim.theater1LeftoverCashWan)} 萬元</strong> 現金落袋` : ''}！`
+          : `${t1GraceIntro}此時提領小水庫${sim.isDcaPlan ? '預估累積的' : ''} <strong>${formatNumber(sim.smallReservoirFinalValueWan)} 萬元</strong> 先行大額還本，雖尚未能全額清償（尚餘負債 <strong class="text-rose-700">${formatNumber(sim.theater1RemainingDebtWan)} 萬元</strong>），但已成功覆蓋 <strong>${sim.smallCoverageRatioPct.toFixed(0)}%</strong> 剩餘本金並大幅減輕後續月付壓力。`;
         const t2CompSign = sim.theater2BoostedMonthlyIncomeNtd >= sim.theater2PostGraceLoanPayNtd ? "＞" : "＜";
         const t2CompColor = sim.theater2MonthlyNetSurplusNtd >= 0 ? "text-emerald-700" : "text-rose-700";
         const t2RangeLabel = sim.remainingTenorAfterExit > 0
@@ -3899,18 +3975,18 @@ const REAL_PRICE_DB = {
           <div class="rounded-2xl border-2 border-sky-200 bg-gradient-to-b from-sky-50/70 to-white p-5 flex flex-col justify-between space-y-4 shadow-sm">
             <div class="space-y-2.5">
               <div class="flex items-center justify-between">
-                <span class="px-2.5 py-1 rounded-lg bg-sky-600 text-white text-xs font-extrabold">劇場 1｜無債一身輕</span>
+                <span class="px-2.5 py-1 rounded-lg ${t1BadgeCls} text-white text-xs font-extrabold">${t1BadgeLabel}</span>
                 <span class="text-xs font-bold text-sky-800">${exitTagText}</span>
               </div>
-              <h4 class="text-base font-extrabold text-slate-900">提領小水庫清償當下剩餘房貸（${formatNumber(sim.remainingLoanAtExitWan)} 萬），立即恢復「無債人生」</h4>
+              <h4 class="text-base font-extrabold text-slate-900">${t1HeadingText}</h4>
               <p class="text-xs text-slate-600 leading-relaxed">${t1DescText}</p>
             </div>
 
-            <div class="bg-white rounded-xl p-3.5 border border-sky-200 space-y-1.5 text-xs">
-              <div class="font-bold text-sky-900 border-b border-sky-100 pb-1">🏆 劇場 1（第 ${sim.exitHorizonYears} 年）最終資產結算：</div>
+            <div class="bg-white rounded-xl p-3.5 border ${sim.smallIsFullyCovered ? 'border-sky-200' : 'border-rose-200'} space-y-1.5 text-xs">
+              <div class="font-bold ${sim.smallIsFullyCovered ? 'text-sky-900 border-sky-100' : 'text-rose-900 border-rose-100'} border-b pb-1">🏆 劇場 1（第 ${sim.exitHorizonYears} 年）最終資產結算：</div>
               <div class="flex justify-between">
                 <span class="text-slate-500">第 ${sim.exitHorizonYears} 年清償後剩餘負債：</span>
-                <strong class="text-emerald-700 font-extrabold">${sim.theater1RemainingDebtWan === 0 ? "0 元（完全無債）" : `${formatNumber(sim.theater1RemainingDebtWan)} 萬元`}</strong>
+                <strong class="${sim.smallIsFullyCovered ? 'text-emerald-700' : 'text-rose-700'} font-extrabold">${sim.theater1RemainingDebtWan === 0 ? "0 元（完全無債）" : `${formatNumber(sim.theater1RemainingDebtWan)} 萬元（待清償）`}</strong>
               </div>
               <div class="flex justify-between">
                 <span class="text-slate-500">${sim.theater1LeftoverCashWan > 0 ? "保留大水庫 ＋ 清償後小水庫餘額：" : "完整保留大水庫本金："}</span>
@@ -3983,7 +4059,7 @@ const REAL_PRICE_DB = {
                 <strong class="text-teal-800 font-extrabold">+${formatNumber(sim.bigReservoirPrincipalWan)} 萬元</strong>
               </div>
               <div class="flex justify-between">
-                <span class="text-slate-500">保留複利小水庫資產：</span>
+                <span class="text-slate-500">${sim.isDcaPlan ? '保留定期定額小水庫：' : '保留小水庫資產：'}</span>
                 <strong class="text-indigo-800 font-extrabold">+${formatNumber(sim.smallReservoirFinalValueWan)} 萬元</strong>
               </div>
               <div class="flex justify-between pt-1 border-t border-slate-100">
@@ -4224,17 +4300,31 @@ const REAL_PRICE_DB = {
           </div>
         `;
       }
-      // Section 5: Interest Rate Stress Test (+0%, +0.25%, +0.50%) dynamically synced with showSmallInViz
+      // Section 5: Interest Rate Stress Test (+0%, +0.25%, +0.50%) dynamically synced with showSmallInViz & graceYears
+      const stressColLoanPay = document.getElementById("stressColLoanPay");
+      const stressColNet = document.getElementById("stressColNet");
+      if (stressColLoanPay) {
+        stressColLoanPay.textContent = sim.hasAnyGrace ? "寬限內首期月繳" : "首期本息攤還月繳";
+      }
+      if (stressColNet) {
+        stressColNet.textContent = sim.showSmallInViz
+          ? `每月自存金額（前 ${sim.smallBaseYears} 年含小水庫）`
+          : (sim.hasAnyGrace ? "寬限內 / 寬限後淨現金流" : "扣配息後每月淨現金流");
+      }
+
       const deltas = [
         { label: "基準情境 (目前核貸利率)", add: 0 },
         { label: "升息 1 碼 (+0.25%)", add: 0.25 },
         { label: "升息 2 碼 (+0.50%)", add: 0.50 }
       ];
       document.getElementById("masterStressTestBody").innerHTML = deltas.map((d, idx) => {
-        const gPay = Math.round(
-          calcGraceMonthlyPay(sim.t1.amountWan, sim.t1.rate + d.add) +
-          calcGraceMonthlyPay(sim.t2.amountWan, sim.t2.rate + d.add)
-        );
+        const gPay1 = sim.t1.graceYears > 0
+          ? calcGraceMonthlyPay(sim.t1.amountWan, sim.t1.rate + d.add)
+          : calcAmortizedMonthlyPay(sim.t1.amountWan, sim.t1.rate + d.add, sim.t1.years, 0);
+        const gPay2 = sim.t2.graceYears > 0
+          ? calcGraceMonthlyPay(sim.t2.amountWan, sim.t2.rate + d.add)
+          : calcAmortizedMonthlyPay(sim.t2.amountWan, sim.t2.rate + d.add, sim.t2.years, 0);
+        const gPay = Math.round(gPay1 + gPay2);
         const aPay = Math.round(
           calcAmortizedMonthlyPay(sim.t1.amountWan, sim.t1.rate + d.add, sim.t1.years, sim.t1.graceYears) +
           calcAmortizedMonthlyPay(sim.t2.amountWan, sim.t2.rate + d.add, sim.t2.years, sim.t2.graceYears)
@@ -4243,13 +4333,17 @@ const REAL_PRICE_DB = {
           const netAfterSave = sim.bigReservoirMonthlyIncomeNtd - gPay - sim.smallReservoirMonthlySaveNtd;
           const selfSaveRequired = Math.max(0, -netAfterSave);
           const releasedVsOrig = sim.origMonthlyPay - selfSaveRequired;
+          const diffWanAbs = (Math.abs(releasedVsOrig) / 10000).toFixed(1);
+          const diffLabel = appState.hasExistingLoan
+            ? (diffWanAbs === "0.0" ? " (與原月付相當)" : (releasedVsOrig > 0 ? ` (較原月付省 ${diffWanAbs}萬)` : ` (較原月付多存 ${diffWanAbs}萬)`))
+            : "";
           return `
             <tr class="${idx === 0 ? 'bg-teal-50/50 font-semibold' : ''}">
               <td class="py-2 px-2.5">${d.label}</td>
               <td class="py-2 px-2 text-right">${formatNumber(gPay)} 元</td>
               <td class="py-2 px-2 text-right text-teal-700">+${formatNumber(sim.bigReservoirMonthlyIncomeNtd)} 元</td>
               <td class="py-2 px-2.5 text-right font-bold ${releasedVsOrig >= 0 ? 'text-emerald-700' : 'text-amber-700'}">
-                ${selfSaveRequired > 0 ? `僅需自存 ${(selfSaveRequired/10000).toFixed(1)}萬` : `免自存 (+${(Math.abs(netAfterSave)/10000).toFixed(1)}萬)`}${appState.hasExistingLoan ? (releasedVsOrig >= 0 ? ` (較原月付省 ${(releasedVsOrig/10000).toFixed(1)}萬)` : ` (較原月付多存 ${(Math.abs(releasedVsOrig)/10000).toFixed(1)}萬)`) : ''}
+                ${selfSaveRequired > 0 ? `僅需自存 ${(selfSaveRequired/10000).toFixed(1)}萬` : `免自存 (+${(Math.abs(netAfterSave)/10000).toFixed(1)}萬)`}${diffLabel}
               </td>
             </tr>
           `;
@@ -4261,8 +4355,10 @@ const REAL_PRICE_DB = {
               <td class="py-2 px-2.5">${d.label}</td>
               <td class="py-2 px-2 text-right">${formatNumber(gPay)} 元</td>
               <td class="py-2 px-2 text-right text-teal-700">+${formatNumber(sim.bigReservoirMonthlyIncomeNtd)} 元</td>
-              <td class="py-2 px-2.5 text-right font-bold text-rose-700">
-                寬限內 ${graceSurplus >= 0 ? '+' : '-'}${(Math.abs(graceSurplus)/10000).toFixed(1)}萬 / 寬限後${postShortfall > 0 ? `倒貼 -${(postShortfall/10000).toFixed(1)}萬` : `淨剩 +${(Math.abs(postShortfall)/10000).toFixed(1)}萬`}
+              <td class="py-2 px-2.5 text-right font-bold ${postShortfall > 0 ? 'text-rose-700' : 'text-emerald-700'}">
+                ${sim.hasAnyGrace
+                  ? `寬限內 ${graceSurplus >= 0 ? '+' : '-'}${(Math.abs(graceSurplus)/10000).toFixed(1)}萬 / 寬限後${postShortfall > 0 ? `倒貼 -${(postShortfall/10000).toFixed(1)}萬` : `淨剩 +${(Math.abs(postShortfall)/10000).toFixed(1)}萬`}`
+                  : `${postShortfall > 0 ? `每月倒貼 -${(postShortfall/10000).toFixed(1)}萬` : `每月淨剩 +${(Math.abs(postShortfall)/10000).toFixed(1)}萬`}`}
               </td>
             </tr>
           `;
@@ -4273,8 +4369,8 @@ const REAL_PRICE_DB = {
         ? `
           <div class="font-bold text-amber-950">📌 @房產活化大師 大小水庫執行紀律檢核：</div>
           <div>1. <strong>大水庫專戶（${formatNumber(sim.bigReservoirPrincipalWan)} 萬）：</strong>撥款後立即配置於年化目標 ${appState.targetYieldPct.toFixed(1)}% 之穩健配息組合，每月自動產出 <strong>+${bigIncomeWanStr} 萬元</strong> 進入房貸扣款專戶。</div>
-          <div>2. <strong>小水庫【${sim.smallPlanName}】（前 ${sim.smallBaseYears} 年月存 ${smallSaveWanStr} 萬・投入總本金約 ${formatNumber(sim.smallTotalPrincipalWan)} 萬）：</strong>${sim.smallTargetYears > sim.smallBaseYears ? `前 ${sim.smallBaseYears} 年紀律投入，第 ${sim.smallBaseYears + 1}～${sim.smallTargetYears} 年停繳（0 元/月）持續複利滾存，` : ''}第 ${sim.smallTargetYears} 年預估累積 <strong>${formatNumber(sim.smallReservoirFinalValueWan)} 萬元</strong>。${sim.isDcaPlan ? `<span class="text-rose-700 font-bold">（${sim.smallDcaDisclaimer}）</span>` : ''}</div>
-          <div>3. <strong>${sim.exitHorizonYears} 年後自由選擇三大退場劇場：</strong>屆時可依利率環境與人生階段，任選「一次還清無債」、「併入大水庫享 ${formatNumber(sim.theater2CombinedBigReservoirWan)} 萬資產最大化」或「賣屋獲利出場」。</div>
+          <div>2. <strong>小水庫【${sim.smallPlanName}】（前 ${sim.smallBaseYears} 年月投入 ${smallSaveWanStr} 萬・總投入本金約 ${formatNumber(sim.smallTotalPrincipalWan)} 萬）：</strong>${sim.hasSmallHoldPhase ? `前 ${sim.smallBaseYears} 年紀律投入，第 ${sim.smallBaseYears + 1}～${sim.smallTargetYears} 年停繳（0 元/月）持續累積，` : ''}第 ${sim.smallTargetYears} 年預估累積 <strong>${formatNumber(sim.smallReservoirFinalValueWan)} 萬元</strong>${sim.smallIsFullyCovered ? '' : `（覆蓋率 ${sim.smallCoverageRatioPct.toFixed(0)}%，缺口 ${formatNumber(sim.smallCoverageGapWan)} 萬）`}。${sim.isDcaPlan ? `<span class="text-rose-700 font-bold">（${sim.smallDcaDisclaimer}）</span>` : ''}</div>
+          <div>3. <strong>${sim.exitHorizonYears} 年後自由選擇三大退場劇場：</strong>屆時可依利率環境與人生階段，${sim.smallIsFullyCovered ? `任選「一次還清無債」、` : `選擇「大幅減債降壓」、`}「併入大水庫擴大現金流」或「賣屋獲利出場」。</div>
         `
         : `
           <div class="font-bold text-rose-950">⚠️ @房產活化大師 無小水庫模式之風險檢核提醒：</div>
@@ -4346,18 +4442,18 @@ const REAL_PRICE_DB = {
 「${clientCallName}，我們剛才透過實價登錄查過您${appState.city}${appState.district}這間 ${appState.areaPing} 坪的房子，近三年行情算下來總價值大約有 ${formatNumber(sim.valuationWan)} 萬元。${appState.hasExistingLoan ? `扣掉目前還剩 ${formatNumber(sim.origBalanceWan)} 萬的房貸，您其實有高達 ${formatNumber(sim.lockedEquityWan)} 萬元（${sim.lockedRatioPct.toFixed(1)}%）的淨值正安靜地鎖在水泥牆裡——它現在不但沒有幫您生出一毛錢，您每個月還得硬掏 ${formatNumber(sim.origMonthlyPay)} 元給銀行，這就是為什麼明明房子增值了，手頭現金流卻還是覺得緊繃的原因。` : `目前房屋沒有任何貸款，等於 ${formatNumber(sim.valuationWan)} 萬元淨值 100% 鎖在水泥牆裡沒有生息。`}今天這套規劃的核心，就是幫您把卡死的磚塊，變成一台會自動生錢的財務時光機。」
 
 二、核心架構：兩段式分流與「大小水庫」雙引擎
-「我們透過新銀行的兩段式方案，把可貸額度規劃到 ${formatNumber(sim.totalNewLoanWan)} 萬元（轉貸 ${formatNumber(sim.t1.amountWan)} 萬 @${sim.t1.rate}%、增貸 ${formatNumber(sim.t2.amountWan)} 萬 @${sim.t2.rate}%）。${stageDescLine}這筆錢會做一個很乾淨的分流：${sim.t1.amountWan > 0 ? `第一段 ${formatNumber(sim.t1.amountWan)} 萬直接幫您把舊房貸結清；` : ""}多出來的 ${formatNumber(sim.bigReservoirPrincipalWan)} 萬，就是您的『大水庫』。我們將這 ${formatNumber(sim.bigReservoirPrincipalWan)} 萬配置在年化約 ${appState.targetYieldPct.toFixed(1)}% 的穩健配息工具裡，它每個月就會穩定幫您流進 +${formatNumber(sim.bigReservoirMonthlyIncomeNtd)} 元（約 +${bigIncomeWanStr} 萬）的被動現金流。」
+「我們透過新銀行的${sim.isSingleLoanMode ? '單段貸款方案' : '兩段式方案'}，把可貸額度規劃到 ${formatNumber(sim.totalNewLoanWan)} 萬元（${sim.t1.amountWan > 0 ? `轉貸 ${formatNumber(sim.t1.amountWan)} 萬 @${sim.t1.rate}%、` : ''}增貸 ${formatNumber(sim.t2.amountWan)} 萬 @${sim.t2.rate}%）。${stageDescLine}這筆錢會做一個很乾淨的分流：${sim.t1.amountWan > 0 ? `第一部分 ${formatNumber(sim.t1.amountWan)} 萬直接幫您把舊房貸結清；` : ""}多出來的 ${formatNumber(sim.bigReservoirPrincipalWan)} 萬，就是您的『大水庫』。我們將這 ${formatNumber(sim.bigReservoirPrincipalWan)} 萬配置在年化約 ${appState.targetYieldPct.toFixed(1)}% 的穩健配息工具裡，它每個月就會穩定幫您流進 +${formatNumber(sim.bigReservoirMonthlyIncomeNtd)} 元（約 +${bigIncomeWanStr} 萬）的被動現金流。」
 
-三、客戶最有感的對比：${sim.postPlanNetBalanceNtd < 0 ? `月存 ${selfSaveWanStr} 萬` : `免自存且淨多出 +${(sim.clientMonthlySurplusNtd/10000).toFixed(1)} 萬`}${appState.hasExistingLoan ? (isReleasedPositive ? `，釋放約 ${releasedAbsWanStr} 萬自由現金流` : `，將資金轉入自己的小水庫累積複利`) : '，把沉睡淨值轉為雙水庫活水'}
-「您可能會問：那 ${formatNumber(sim.totalNewLoanWan)} 萬的房貸每個月要繳多少？寬限期內只繳利息，首期每個月是 ${formatNumber(sim.graceMonthlyInterestNtd)} 元（約 ${loanIntWanStr} 萬）。大水庫每個月給您 ${bigIncomeWanStr} 萬，${isPureGracePositive ? `扣掉銀行利息 ${loanIntWanStr} 萬後，還倒賺 +${pureGraceAbsWanStr} 萬！` : `已經先幫您抵掉大部分的銀行利息 ${loanIntWanStr} 萬，利息差額只剩 ${pureGraceAbsWanStr} 萬！`}
+三、客戶最有感的對比：${sim.postPlanNetBalanceNtd < 0 ? `月投入 ${selfSaveWanStr} 萬` : `免自存且淨多出 +${(sim.clientMonthlySurplusNtd/10000).toFixed(1)} 萬`}${appState.hasExistingLoan ? (isReleasedPositive ? `，釋放約 ${releasedAbsWanStr} 萬自由現金流` : `，將資金轉入自己的小水庫累積資產`) : '，把沉睡淨值轉為雙水庫活水'}
+「您可能會問：那 ${formatNumber(sim.totalNewLoanWan)} 萬的房貸每個月要繳多少？${sim.hasAnyGrace ? `寬限期內只繳利息，首期每個月是 ${formatNumber(sim.graceMonthlyInterestNtd)} 元（約 ${loanIntWanStr} 萬）。` : `本案無寬限期、直接本息攤還，首期每個月是 ${formatNumber(sim.graceMonthlyInterestNtd)} 元（約 ${loanIntWanStr} 萬）。`}大水庫每個月給您 ${bigIncomeWanStr} 萬，${isPureGracePositive ? `扣掉銀行月付 ${loanIntWanStr} 萬後，還多出 +${pureGraceAbsWanStr} 萬！` : `已經先幫您抵掉大部分的銀行月付 ${loanIntWanStr} 萬，差額只剩 ${pureGraceAbsWanStr} 萬！`}
 
-為了讓您第 ${sim.exitHorizonYears} 年完全沒有還款壓力，我們搭配『小水庫－${sim.smallPlanName}』：${sim.isDcaPlan ? `以定期定額預期年化 ${sim.smallDcaAnnualRatePct.toFixed(1)}% 試算（市場波動不保證結果），前 ${sim.smallBaseYears} 年每月投入 ${formatNumber(sim.smallReservoirMonthlySaveNtd)} 元（約 ${smallSaveWanStr} 萬，投入總本金約 ${formatNumber(sim.smallTotalPrincipalWan)} 萬）${sim.smallTargetYears > sim.smallBaseYears ? `、第 ${sim.smallBaseYears + 1}～${sim.smallTargetYears} 年停繳續滾` : ""}，第 ${sim.smallTargetYears} 年預估累積約 ${formatNumber(sim.smallReservoirFinalValueWan)} 萬元。` : `按照「每個月存 ${sim.smallBaseMonthly} 萬、存 ${sim.smallBaseYears} 年${sim.smallTargetYears > sim.smallBaseYears ? `就停繳，放到第 ${sim.smallTargetYears} 年` : ""}複利效果約 ${formatNumber(sim.smallCompoundEffectWan)} 萬」的規律，前 ${sim.smallBaseYears} 年每個月存 ${formatNumber(sim.smallReservoirMonthlySaveNtd)} 元（約 ${smallSaveWanStr} 萬，投入總本金約 ${formatNumber(sim.smallTotalPrincipalWan)} 萬）${sim.smallTargetYears > sim.smallBaseYears ? `，第 ${sim.smallBaseYears + 1} 年起就不用再存（0 元/月）讓它自己滾到第 ${sim.smallTargetYears} 年` : ""}，預估累積約 ${formatNumber(sim.smallReservoirFinalValueWan)} 萬元！`}重點來了——剛才大水庫付完利息剩下的錢，全部直接幫您灌進小水庫，所以您每個月實際上${sim.postPlanNetBalanceNtd < 0 ? `只需要再為自己補存大約 ${formatNumber(sim.clientMonthlySelfSaveNtd)} 元（約 ${selfSaveWanStr} 萬）` : `完全不用貼錢，每月還淨多出 +${formatNumber(sim.clientMonthlySurplusNtd)} 元`}！
+同時我們搭配『小水庫－${sim.smallPlanName}』：${sim.isDcaPlan ? `以定期定額預期年化 ${sim.smallDcaAnnualRatePct.toFixed(1)}% 試算（市場波動不保證結果），投入 ${sim.smallBaseYears} 年、每月投入 ${formatNumber(sim.smallReservoirMonthlySaveNtd)} 元（約 ${smallSaveWanStr} 萬，總投入本金約 ${formatNumber(sim.smallTotalPrincipalWan)} 萬），第 ${sim.smallTargetYears} 年預估累積約 ${formatNumber(sim.smallReservoirFinalValueWan)} 萬元${sim.smallIsFullyCovered ? '' : `（覆蓋率 ${sim.smallCoverageRatioPct.toFixed(0)}%，缺口約 ${formatNumber(sim.smallCoverageGapWan)} 萬元）`}。` : `按照「每個月存 ${sim.smallBaseMonthly} 萬、存 ${sim.smallBaseYears} 年${sim.hasSmallHoldPhase ? `就停繳，放到第 ${sim.smallTargetYears} 年` : ""}複利效果約 ${formatNumber(sim.smallCompoundEffectWan)} 萬」的規律，前 ${sim.smallBaseYears} 年每個月存 ${formatNumber(sim.smallReservoirMonthlySaveNtd)} 元（約 ${smallSaveWanStr} 萬，投入總本金約 ${formatNumber(sim.smallTotalPrincipalWan)} 萬）${sim.hasSmallHoldPhase ? `，第 ${sim.smallBaseYears + 1} 年起就不用再存（0 元/月）讓它自己累積到第 ${sim.smallTargetYears} 年` : ""}，預估累積約 ${formatNumber(sim.smallReservoirFinalValueWan)} 萬元！`}重點來了——剛才大水庫付完房貸剩下的錢，全部直接幫您灌進小水庫，所以您每個月實際上${sim.postPlanNetBalanceNtd < 0 ? `只需要再為自己補投入大約 ${formatNumber(sim.clientMonthlySelfSaveNtd)} 元（約 ${selfSaveWanStr} 萬）` : `完全不用貼錢，每月還淨多出 +${formatNumber(sim.clientMonthlySurplusNtd)} 元`}！
 
 您算一下這個前後差別：${appState.hasExistingLoan ? (isReleasedPositive ? `原本您每個月要繳 ${origPayWanStr} 萬（${formatNumber(sim.origMonthlyPay)} 元）給銀行，這筆錢繳出去就沒了；規劃之後，您每個月只需要為自己存下 ${selfSaveWanStr} 萬，等於每個月多釋放了約 ${formatNumber(sim.releasedMonthlyCashflowNtd)} 元（約 ${releasedAbsWanStr} 萬）的自由現金流` : `原本您每個月要繳 ${origPayWanStr} 萬（${formatNumber(sim.origMonthlyPay)} 元）給銀行，規劃之後您每個月為自己存下 ${selfSaveWanStr} 萬（雖然比原本多提撥約 ${releasedAbsWanStr} 萬，但這筆錢是存進您自己的複利帳戶而不是白白給銀行）`) : `規劃之後您每個月只需為自己存下 ${selfSaveWanStr} 萬`}，第 ${sim.exitHorizonYears} 年會滾成 ${formatNumber(sim.smallReservoirFinalValueWan)} 萬元！」
 
 四、化解最大焦慮：第 ${sim.exitHorizonYears} 年${sim.graceMatchesExit ? "寬限期滿" : "小水庫期滿結算"}的「三大完美退場劇本」
-「很多人聽到這裡會擔心：『那未來進入本息攤還怎麼辦？』${sim.graceMatchesExit ? `一般人面對第 ${sim.exitHorizonYears} 年寬限期結束後的本息攤還（約 ${formatNumber(sim.theater2PostGraceLoanPayNtd)} 元/月）會焦慮` : `這件案子銀行寬限期在第 ${sim.maxGraceYears} 年滿、第 ${sim.maxGraceYears + 1} 年起就已經開始攤還本金，到第 ${sim.exitHorizonYears} 年小水庫期滿時，房貸餘額也只剩約 ${formatNumber(sim.remainingLoanAtExitWan)} 萬元`}，而屆時您手上是握著 ${formatNumber(sim.smallReservoirFinalValueWan)} 萬（小水庫）＋ ${formatNumber(sim.bigReservoirPrincipalWan)} 萬（大水庫）＝ 合計 ${formatNumber(sim.theater2CombinedBigReservoirWan)} 萬元的龐大資產，您可以從容挑選以下三個劇本：
-1. 劇本一（無債一身輕）：直接把小水庫的 ${formatNumber(sim.smallReservoirFinalValueWan)} 萬提領出來一次清償銀行當下剩餘房貸 ${formatNumber(sim.remainingLoanAtExitWan)} 萬，從此零負債${sim.theater1LeftoverCashWan > 0 ? `（清償後還多留 +${formatNumber(sim.theater1LeftoverCashWan)} 萬現金）` : ""}，名下留著一間無貸款房子，大水庫 ${formatNumber(sim.bigReservoirPrincipalWan)} 萬繼續每個月幫您領 +${formatNumber(sim.bigReservoirMonthlyIncomeNtd)} 元退休零用錢。
+「很多人聽到這裡會擔心：『那未來本金怎麼辦？』${!sim.hasAnyGrace ? `本案從第 1 年起就持續攤還本金，到第 ${sim.exitHorizonYears} 年時房貸餘額也已降至約 ${formatNumber(sim.remainingLoanAtExitWan)} 萬元` : (sim.graceMatchesExit ? `一般人面對第 ${sim.exitHorizonYears} 年寬限期結束後的本息攤還（約 ${formatNumber(sim.theater2PostGraceLoanPayNtd)} 元/月）會焦慮` : `這件案子銀行寬限期在第 ${sim.maxGraceYears} 年滿、第 ${sim.maxGraceYears + 1} 年起就開始攤還本金，到第 ${sim.exitHorizonYears} 年時房貸餘額已降至約 ${formatNumber(sim.remainingLoanAtExitWan)} 萬元`)}，而屆時您手上是握著 ${formatNumber(sim.smallReservoirFinalValueWan)} 萬（小水庫）＋ ${formatNumber(sim.bigReservoirPrincipalWan)} 萬（大水庫）＝ 合計 ${formatNumber(sim.theater2CombinedBigReservoirWan)} 萬元的資產，您可以從容挑選以下三個劇本：
+1. ${sim.smallIsFullyCovered ? `劇本一（無債一身輕）：直接把小水庫的 ${formatNumber(sim.smallReservoirFinalValueWan)} 萬提領出來一次清償銀行當下剩餘房貸 ${formatNumber(sim.remainingLoanAtExitWan)} 萬，從此零負債${sim.theater1LeftoverCashWan > 0 ? `（清償後還多留 +${formatNumber(sim.theater1LeftoverCashWan)} 萬現金）` : ""}，名下留著一間無貸款房子，大水庫 ${formatNumber(sim.bigReservoirPrincipalWan)} 萬繼續每個月幫您領 +${formatNumber(sim.bigReservoirMonthlyIncomeNtd)} 元退休零用錢。` : `劇本一（大幅減債降壓）：把小水庫預估累積的 ${formatNumber(sim.smallReservoirFinalValueWan)} 萬提領出來大額還本，讓房貸餘額從 ${formatNumber(sim.remainingLoanAtExitWan)} 萬驟降至 ${formatNumber(sim.theater1RemainingDebtWan)} 萬（覆蓋 ${sim.smallCoverageRatioPct.toFixed(0)}%），大幅減輕月付壓力；大水庫 ${formatNumber(sim.bigReservoirPrincipalWan)} 萬仍持續每個月幫您領 +${formatNumber(sim.bigReservoirMonthlyIncomeNtd)} 元現金流。` }
 2. 劇本二（資產最大化）：不急著還銀行，把小水庫 ${formatNumber(sim.smallReservoirFinalValueWan)} 萬直接加碼併入大水庫，總本金擴大到 ${formatNumber(sim.theater2CombinedBigReservoirWan)} 萬，每個月配息立刻跳升到 +${formatNumber(sim.theater2BoostedMonthlyIncomeNtd)} 元，拿來支應後 ${sim.remainingTenorAfterExit} 年的本息攤還（約 ${formatNumber(sim.theater2PostGraceLoanPayNtd)} 元/月）${sim.theater2MonthlyNetSurplusNtd >= 0 ? `綽綽有餘，每個月還倒賺 +${formatNumber(sim.theater2MonthlyNetSurplusNtd)} 元` : `能大幅減輕還款壓力，每個月僅需補貼 ${formatNumber(Math.abs(sim.theater2MonthlyNetSurplusNtd))} 元`}！${sim.maxLoanYears} 年期滿後，無債房產跟 ${formatNumber(sim.theater2CombinedBigReservoirWan)} 萬現金資產全部歸您。
 3. 劇本三（獲利了結轉身）：到時候如果想換屋或退休，把房子賣掉（預估增值後約 ${formatNumber(sim.projected20YrPropertyValueWan)} 萬）清償房貸，淨拿約 +${formatNumber(sim.netSaleProceedsAfterLoanPayoffWan)} 萬售屋現金，加上完全沒動用的大小水庫 ${formatNumber(sim.theater2CombinedBigReservoirWan)} 萬，手握 ${formatNumber(sim.theater3TotalLiquidWealthWan)} 萬元總資產華麗退場。」
 
@@ -5100,9 +5196,7 @@ const REAL_PRICE_DB = {
       if (srPlanDcaBtn) {
         srPlanDcaBtn.addEventListener("click", () => {
           appState.smallPlanType = "dca";
-          if (!appState.smallTargetYears || appState.smallTargetYears < appState.smallBaseYears) {
-            appState.smallTargetYears = Math.max(20, appState.smallBaseYears);
-          }
+          appState.smallTargetYears = appState.smallBaseYears;
           syncSmallPlanInputsToDom();
           renderAll();
           showToast("已切換為【動態定期定額】（依假設報酬率試算，不保證結果）");
@@ -5164,18 +5258,7 @@ const REAL_PRICE_DB = {
         srDcaSaveYearsInput.addEventListener("input", (e) => {
           const v = Math.max(1, Math.round(parseFloat(e.target.value) || 1));
           appState.smallBaseYears = v;
-          if (appState.smallTargetYears < v) {
-            appState.smallTargetYears = v;
-            const tgtEl = document.getElementById("smallDcaTargetYearsInput");
-            if (tgtEl) tgtEl.value = v;
-          }
-          renderAll();
-        });
-      }
-      const srDcaTargetYearsInput = document.getElementById("smallDcaTargetYearsInput");
-      if (srDcaTargetYearsInput) {
-        srDcaTargetYearsInput.addEventListener("input", (e) => {
-          appState.smallTargetYears = Math.max(appState.smallBaseYears, Math.round(parseFloat(e.target.value) || 20));
+          appState.smallTargetYears = v;
           renderAll();
         });
       }
